@@ -3,713 +3,509 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="77q8ge6jPdMmI4KlEMnWwANShsVzMkBrA2ecfbV3S2E" />
-  <title>Free Profit Margin & Repair Quote Calculator | AghilesBuilds</title>
-  <meta name="description" content="100% free, instant profit margin, markup, and repair shop quote calculator. No signup required. Calculate net profit, true margin, and copy customer quotes in seconds." />
+  <title>Repair Quote & Profit Margin Calculator — Zero-Signup Bench Tool</title>
+  <meta name="description" content="Free, zero-signup repair quote and profit margin calculator for phone, laptop, and electronics repair shops. Includes parts DOA warranty buffer, labor, tax, and one-click customer quote copy." />
   <style>
     :root {
-      --bg: #f3faf6;
-      --surface: #ffffff;
-      --text: #0f1f17;
-      --muted: #526b5e;
-      --border: #d4e6dc;
-      --primary: #15803d;
-      --primary-hover: #166534;
-      --primary-soft: #ecfdf3;
-      --primary-border: #bbf7d0;
-      --green-bg: #dcfce7;
-      --green-text: #166534;
-      --yellow-bg: #fef9c3;
-      --yellow-text: #854d0e;
-      --red-bg: #fee2e2;
-      --red-text: #991b1b;
+      --bg: #0b0f19;
+      --card: #111827;
+      --card-2: #0f172a;
+      --border: #1e293b;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 24px 16px 64px;
+      line-height: 1.5;
+      padding: 16px;
     }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
+    .container { max-width: 760px; margin: 0 auto; }
     header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid var(--primary-border);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      letter-spacing: 0.02em;
-    }
-
-    h1 {
-      font-size: clamp(1.75rem, 4vw, 2.35rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-
-    header p {
-      color: var(--muted);
-      max-width: 580px;
-      margin: 0 auto;
-      font-size: 0.98rem;
-    }
-
-    /* Controls Bar */
-    .toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .tabs {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 16px;
-      border-radius: 7px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .currency-group {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px;
-    }
-
-    .curr-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .curr-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    /* Main Grid */
-    .calc-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 760px) {
-      .calc-grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 1px 3px rgba(15, 31, 23, 0.05);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-
-    .field {
-      margin-bottom: 15px;
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
     }
-
+    h1 { font-size: 1.35rem; font-weight: 800; }
+    .sub { font-size: 0.85rem; color: var(--muted); }
+    .controls-top { display: flex; gap: 8px; align-items: center; }
+    select, input, button {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .currency-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-2);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .field { margin-bottom: 12px; }
     .field label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    .field label span {
+      font-size: 0.82rem;
       color: var(--muted);
-      font-weight: 400;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .prefix, .suffix {
-      position: absolute;
-      color: var(--muted);
+      margin-bottom: 5px;
       font-weight: 600;
-      font-size: 0.92rem;
-      pointer-events: none;
     }
-
-    .prefix { left: 12px; }
-    .suffix { right: 12px; }
-
-    input[type="number"], input[type="text"] {
+    .field input, .field select {
       width: 100%;
-      padding: 10px 12px;
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.98rem;
       color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
       outline: none;
-      transition: border-color 0.15s;
     }
-
-    input.has-prefix { padding-left: 28px; }
-    input.has-suffix { padding-right: 28px; }
-
-    input:focus { border-color: var(--primary); }
-
+    .field input:focus { border-color: var(--amber); }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
-
-    .presets {
+    .chips {
       display: flex;
       gap: 6px;
-      margin-top: 6px;
       flex-wrap: wrap;
+      margin-top: 6px;
     }
-
-    .preset-btn {
+    .chip {
+      background: var(--card-2);
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
     }
-
-    .preset-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
+    .chip.active, .chip:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
     }
-
-    /* Results Card */
-    .result-hero {
-      background: var(--primary-soft);
-      border: 1px solid var(--primary-border);
+    .stat-hero {
+      background: var(--card-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-
-    .result-hero .label {
+    .stat-hero .lbl { font-size: 0.78rem; color: var(--muted); }
+    .stat-hero .val { font-size: 1.75rem; font-weight: 800; color: var(--text); }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .metric .lbl { font-size: 0.74rem; color: var(--muted); }
+    .metric .val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); }
+    .breakdown {
       font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--primary);
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 6px;
     }
-
-    .result-hero .big-num {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--text);
-      margin: 4px 0;
-    }
-
-    .health-pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .health-good { background: var(--green-bg); color: var(--green-text); }
-    .health-warn { background: var(--yellow-bg); color: var(--yellow-text); }
-    .health-bad  { background: var(--red-bg); color: var(--red-text); }
-
-    .stat-list {
-      list-style: none;
-      margin-bottom: 18px;
-    }
-
-    .stat-list li {
-      display: flex;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.93rem;
-    }
-
-    .stat-list li:last-child { border-bottom: none; }
-    .stat-list strong { font-weight: 700; }
-
+    .breakdown div { display: flex; justify-content: space-between; }
     .btn-primary {
       width: 100%;
-      background: var(--primary);
-      color: #fff;
+      background: var(--amber);
+      color: #0b0f19;
       border: none;
-      border-radius: 9px;
+      border-radius: 11px;
       padding: 12px;
-      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s;
     }
-
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-ghost {
-      width: 100%;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .btn-ghost:hover {
-      color: var(--primary);
-      border-color: var(--primary-border);
-      background: var(--primary-soft);
-    }
-
-    /* SEO & Info Section */
-    .info-section {
-      margin-top: 36px;
-      display: grid;
-      gap: 20px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th { background: var(--bg); font-weight: 700; }
-
-    /* Agency Funnel Footer */
-    .cta-banner {
-      margin-top: 36px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 12px;
-      padding: 20px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .cta-banner h3 { font-size: 1.05rem; margin-bottom: 3px; }
-    .cta-banner p { font-size: 0.9rem; color: var(--muted); }
-
-    .cta-link {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 10px 18px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .cta-link:hover { background: var(--primary-hover); }
     .hidden { display: none; }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--amber); text-decoration: none; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <span class="badge">100% FREE • NO SIGNUP • INSTANT</span>
-      <h1>Profit Margin Calculator</h1>
-      <p>Calculate true profit margin, markup, and customer repair quotes in seconds. Built for independent repair shops, technicians, and small businesses.</p>
+      <div>
+        <span class="badge">Zero-Signup Bench Utility</span>
+        <h1>Repair Quote &amp; Margin Solver</h1>
+        <p class="sub">Parts DOA buffer, labor, tax &amp; 1-click SMS/WhatsApp customer quotes.</p>
+      </div>
+      <div class="controls-top">
+        <select id="currency" class="currency-select" aria-label="Currency">
+          <option value="$">USD ($)</option>
+          <option value="£">GBP (£)</option>
+          <option value="€">EUR (€)</option>
+        </select>
+      </div>
     </header>
 
-    <div class="toolbar">
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" id="tab-repair" onclick="switchMode('repair')">Repair / Service Job</button>
-        <button class="tab-btn" id="tab-retail" onclick="switchMode('retail')">Product / Retail</button>
-      </div>
-
-      <div class="currency-group" aria-label="Currency selector">
-        <button class="curr-btn active" onclick="setCurrency('$', this)">$ USD</button>
-        <button class="curr-btn" onclick="setCurrency('£', this)">£ GBP</button>
-        <button class="curr-btn" onclick="setCurrency('€', this)">€ EUR</button>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-repair" onclick="setMode('repair')">Repair / Service Job</button>
+      <button class="tab-btn" id="tab-retail" onclick="setMode('retail')">Retail Part / Accessory</button>
     </div>
 
-    <div class="calc-grid">
-      <!-- INPUTS -->
+    <div class="grid">
       <div class="card">
-        <h2 id="form-title">Repair Job Costs & Pricing</h2>
+        <!-- REPAIR MODE -->
+        <div id="panel-repair">
+          <div class="section-title">1. Counter Ticket Details (For Customer Quote)</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Device / Model</label>
+              <input type="text" id="deviceModel" placeholder="e.g. iPhone 13 Pro" oninput="calc()" />
+            </div>
+            <div class="field">
+              <label>Repair / Service</label>
+              <input type="text" id="repairIssue" placeholder="e.g. OLED Screen Swap" oninput="calc()" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Est. Turnaround</label>
+              <input type="text" id="turnaround" value="Same day (2 hrs)" oninput="calc()" />
+            </div>
+            <div class="field">
+              <label>Warranty Included</label>
+              <input type="text" id="warranty" value="90-day parts & labor" oninput="calc()" />
+            </div>
+          </div>
 
-        <!-- REPAIR MODE INPUTS -->
-        <div id="inputs-repair">
+          <div class="section-title" style="margin-top:14px;">2. Parts, Risk Buffer &amp; Bench Labor</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Supplier Part Cost</label>
+              <input type="number" id="partCost" value="65" min="0" step="0.01" oninput="calc()" />
+            </div>
+            <div class="field">
+              <label>Part Markup (%)</label>
+              <input type="number" id="partMarkup" value="40" min="0" step="1" oninput="calc()" />
+            </div>
+          </div>
+
           <div class="field">
-            <label for="job-label">Device / Service Name <span>(optional, for quote)</span></label>
-            <input type="text" id="job-label" placeholder="e.g. iPhone 14 Screen Replacement" oninput="calculate()" />
+            <label>
+              <span>DOA / Warranty Defect Buffer (%)</span>
+              <span id="doaHint" style="color:var(--amber);">Covers bad aftermarket parts</span>
+            </label>
+            <input type="number" id="doaBuffer" value="8" min="0" max="100" step="1" oninput="calc()" />
+            <div class="chips">
+              <button type="button" class="chip" onclick="setDoa(0)">0% (OEM/Safe)</button>
+              <button type="button" class="chip" onclick="setDoa(5)">5% Low Risk</button>
+              <button type="button" class="chip active" onclick="setDoa(8)">8% Standard Screen</button>
+              <button type="button" class="chip" onclick="setDoa(15)">15% Fragile/OLED</button>
+            </div>
           </div>
 
           <div class="row-2">
             <div class="field">
-              <label for="part-cost">Replacement Part Cost</label>
-              <div class="input-wrap">
-                <span class="prefix curr-sym">$</span>
-                <input type="number" id="part-cost" class="has-prefix" value="45" min="0" step="0.01" oninput="calculate()" />
-              </div>
+              <label>Bench Labor Fee</label>
+              <input type="number" id="laborFee" value="55" min="0" step="0.01" oninput="calc()" />
             </div>
-
             <div class="field">
-              <label for="part-markup">Part Markup %</label>
-              <div class="input-wrap">
-                <input type="number" id="part-markup" class="has-suffix" value="35" min="0" step="1" oninput="calculate()" />
-                <span class="suffix">%</span>
-              </div>
-              <div class="presets">
-                <button type="button" class="preset-btn" onclick="setVal('part-markup', 20)">20%</button>
-                <button type="button" class="preset-btn" onclick="setVal('part-markup', 35)">35%</button>
-                <button type="button" class="preset-btn" onclick="setVal('part-markup', 50)">50%</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="field">
-              <label for="labor-rate">Labor Rate / Flat Fee</label>
-              <div class="input-wrap">
-                <span class="prefix curr-sym">$</span>
-                <input type="number" id="labor-rate" class="has-prefix" value="65" min="0" step="0.01" oninput="calculate()" />
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="labor-hours">Bench Hours <span>(1 = flat fee)</span></label>
-              <div class="input-wrap">
-                <input type="number" id="labor-hours" class="has-suffix" value="1" min="0" step="0.25" oninput="calculate()" />
-                <span class="suffix">hr</span>
-              </div>
-              <div class="presets">
-                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 0.5)">30m</button>
-                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 1)">1h</button>
-                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 1.5)">1.5h</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="tax-rate">Sales Tax / VAT % <span>(optional)</span></label>
-            <div class="input-wrap">
-              <input type="number" id="tax-rate" class="has-suffix" value="0" min="0" step="0.1" oninput="calculate()" />
-              <span class="suffix">%</span>
-            </div>
-            <div class="presets">
-              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 0)">0%</button>
-              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 8.25)">8.25% (US)</button>
-              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 20)">20% (UK VAT)</button>
+              <label>Sales Tax / VAT (%)</label>
+              <input type="number" id="taxRate" value="0" min="0" step="0.1" oninput="calc()" />
             </div>
           </div>
         </div>
 
-        <!-- RETAIL MODE INPUTS -->
-        <div id="inputs-retail" class="hidden">
+        <!-- RETAIL MODE -->
+        <div id="panel-retail" class="hidden">
+          <div class="section-title">Retail Accessory / Part Pricing</div>
           <div class="field">
-            <label for="retail-cost">Item Wholesale / Supplier Cost</label>
-            <div class="input-wrap">
-              <span class="prefix curr-sym">$</span>
-              <input type="number" id="retail-cost" class="has-prefix" value="30" min="0" step="0.01" oninput="calculate()" />
+            <label>Item Name (Optional)</label>
+            <input type="text" id="retailItem" placeholder="e.g. 20W USB-C Charger + Cable" oninput="calc()" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Wholesale Cost</label>
+              <input type="number" id="retailCost" value="8" min="0" step="0.01" oninput="calc()" />
+            </div>
+            <div class="field">
+              <label>Selling Price (Pre-Tax)</label>
+              <input type="number" id="retailPrice" value="22" min="0" step="0.01" oninput="calc()" />
             </div>
           </div>
-
           <div class="field">
-            <label for="retail-price">Customer Selling Price (Pre-Tax)</label>
-            <div class="input-wrap">
-              <span class="prefix curr-sym">$</span>
-              <input type="number" id="retail-price" class="has-prefix" value="55" min="0" step="0.01" oninput="calculate()" />
-            </div>
-            <div class="presets">
-              <button type="button" class="preset-btn" onclick="applyTargetMargin(25)">25% Margin</button>
-              <button type="button" class="preset-btn" onclick="applyTargetMargin(40)">40% Margin</button>
-              <button type="button" class="preset-btn" onclick="applyTargetMargin(50)">50% Margin</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="retail-extra">Shipping / Payment Fee <span>(optional)</span></label>
-            <div class="input-wrap">
-              <span class="prefix curr-sym">$</span>
-              <input type="number" id="retail-extra" class="has-prefix" value="0" min="0" step="0.01" oninput="calculate()" />
-            </div>
+            <label>Sales Tax / VAT (%)</label>
+            <input type="number" id="retailTax" value="0" min="0" step="0.1" oninput="calc()" />
           </div>
         </div>
       </div>
 
-      <!-- OUTPUTS -->
+      <!-- RESULTS -->
       <div class="card">
-        <h2>Profit & Quote Breakdown</h2>
-
-        <div class="result-hero">
-          <div class="label">True Profit Margin</div>
-          <div class="big-num" id="out-margin">0.0%</div>
-          <span class="health-pill health-good" id="health-pill">Healthy Margin</span>
+        <div class="section-title">Customer Quote &amp; Real Profit</div>
+        <div class="stat-hero">
+          <div class="lbl">Total Customer Quote (Inc. Tax)</div>
+          <div class="val" id="outTotal">$146.00</div>
         </div>
 
-        <ul class="stat-list">
-          <li><span>Total Customer Quote</span> <strong id="out-total">$0.00</strong></li>
-          <li><span>Pre-Tax Revenue</span> <strong id="out-subtotal">$0.00</strong></li>
-          <li><span>Your Hard Cost</span> <strong id="out-cost">$0.00</strong></li>
-          <li><span>Net Profit</span> <strong id="out-profit">$0.00</strong></li>
-          <li><span>Effective Markup</span> <strong id="out-markup">0.0%</strong></li>
-        </ul>
+        <div class="metrics">
+          <div class="metric">
+            <div class="lbl">Net Profit</div>
+            <div class="val good" id="outProfit">$75.80</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">True Profit Margin</div>
+            <div class="val good" id="outMargin">51.9%</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">Effective Markup</div>
+            <div class="val" id="outMarkup">108.0%</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">Risk-Adjusted Cost</div>
+            <div class="val" id="outTrueCost">$70.20</div>
+          </div>
+        </div>
 
-        <button class="btn-primary" id="copy-btn" onclick="copyQuote()">Copy Customer Quote</button>
-        <button class="btn-ghost" onclick="resetForm()">Reset Values</button>
+        <div class="breakdown" id="breakdownBox"></div>
+
+        <button class="btn-primary" id="copyBtn" onclick="copyQuote()">Copy Customer Quote (SMS / WhatsApp)</button>
+        <button class="btn-secondary" onclick="resetForm()">Reset Bench Defaults</button>
       </div>
     </div>
 
-    <!-- SEO CONTENT & REFERENCE TABLE -->
-    <section class="info-section">
-      <div class="card">
-        <h2>Margin vs. Markup Quick Reference</h2>
-        <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 10px;">
-          <strong>Profit Margin</strong> is the percentage of the final selling price you keep as profit. <strong>Markup</strong> is the percentage added on top of your supplier cost. A 50% markup equals a 33.3% profit margin.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Markup %</th>
-              <th>Profit Margin %</th>
-              <th>Multiplier (Cost ×)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>20%</td><td>16.7%</td><td>1.20×</td></tr>
-            <tr><td>35%</td><td>25.9%</td><td>1.35×</td></tr>
-            <tr><td>50%</td><td>33.3%</td><td>1.50×</td></tr>
-            <tr><td>100%</td><td>50.0%</td><td>2.00×</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PORTFOLIO FUNNEL -->
-    <aside class="cta-banner">
-      <div>
-        <h3>Built by AghilesBuilds</h3>
-        <p>Run a repair shop or local business? I build fast, mobile-first websites and custom quote tools starting at $55.</p>
-      </div>
-      <a class="cta-link" href="https://aghilesbuilds.aghilesoussadi.workers.dev/" target="_blank" rel="noopener">View Web Services →</a>
-    </aside>
+    <footer>
+      Built as a free zero-signup bench utility by <a href="https://aghilesbuilds.aghilesoussadi.workers.dev/" target="_blank" rel="noopener noreferrer">AghilesBuilds</a> — Fast custom websites &amp; tools for repair shops.
+    </footer>
   </div>
 
   <script>
     let mode = 'repair';
-    let currency = '$';
     let lastQuoteText = '';
 
-    function fmt(num) {
-      return currency + (isFinite(num) ? num.toFixed(2) : '0.00');
-    }
-
-    function setCurrency(sym, btn) {
-      currency = sym;
-      document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.curr-sym').forEach(el => el.textContent = sym);
-      calculate();
-    }
-
-    function switchMode(newMode) {
-      mode = newMode;
+    function setMode(nextMode) {
+      mode = nextMode;
       document.getElementById('tab-repair').classList.toggle('active', mode === 'repair');
       document.getElementById('tab-retail').classList.toggle('active', mode === 'retail');
-      document.getElementById('inputs-repair').classList.toggle('hidden', mode !== 'repair');
-      document.getElementById('inputs-retail').classList.toggle('hidden', mode !== 'retail');
-      document.getElementById('form-title').textContent =
-        mode === 'repair' ? 'Repair Job Costs & Pricing' : 'Product Cost & Selling Price';
-      calculate();
+      document.getElementById('panel-repair').classList.toggle('hidden', mode !== 'repair');
+      document.getElementById('panel-retail').classList.toggle('hidden', mode !== 'retail');
+      calc();
     }
 
-    function setVal(id, val) {
-      document.getElementById(id).value = val;
-      calculate();
+    function setDoa(pct) {
+      document.getElementById('doaBuffer').value = pct;
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', c.textContent.startsWith(pct + '%'));
+      });
+      calc();
     }
 
-    function applyTargetMargin(targetPct) {
-      const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
-      const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
-      const totalCost = cost + extra;
-      if (targetPct < 100 && totalCost > 0) {
-        const price = totalCost / (1 - targetPct / 100);
-        document.getElementById('retail-price').value = price.toFixed(2);
-        calculate();
-      }
+    function fmt(val, sym) {
+      return sym + val.toFixed(2);
     }
 
-    function calculate() {
-      let hardCost = 0;
-      let subtotal = 0;
-      let total = 0;
+    function calc() {
+      const sym = document.getElementById('currency').value;
 
       if (mode === 'repair') {
-        const partCost = parseFloat(document.getElementById('part-cost').value) || 0;
-        const partMarkup = parseFloat(document.getElementById('part-markup').value) || 0;
-        const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
-        const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
-        const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
+        const device = document.getElementById('deviceModel').value.trim() || 'Device Repair';
+        const issue = document.getElementById('repairIssue').value.trim() || 'Diagnostic & Repair Service';
+        const turnaround = document.getElementById('turnaround').value.trim() || 'Same day';
+        const warranty = document.getElementById('warranty').value.trim() || '90-day warranty';
 
-        const billedPart = partCost * (1 + partMarkup / 100);
-        const billedLabor = laborRate * laborHours;
+        const partCost = parseFloat(document.getElementById('partCost').value) || 0;
+        const partMarkup = parseFloat(document.getElementById('partMarkup').value) || 0;
+        const doaBuffer = parseFloat(document.getElementById('doaBuffer').value) || 0;
+        const laborFee = parseFloat(document.getElementById('laborFee').value) || 0;
+        const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
 
-        hardCost = partCost;
-        subtotal = billedPart + billedLabor;
-        total = subtotal * (1 + taxRate / 100);
+        const doaCost = partCost * (doaBuffer / 100);
+        const trueCost = partCost + doaCost;
+        const billedParts = partCost * (1 + partMarkup / 100);
+        const subtotal = billedParts + laborFee;
+        const taxAmt = subtotal * (taxRate / 100);
+        const total = subtotal + taxAmt;
+        const profit = subtotal - trueCost;
+        const margin = subtotal > 0 ? (profit / subtotal) * 100 : 0;
+        const markup = trueCost > 0 ? (profit / trueCost) * 100 : 0;
 
-        const jobName = document.getElementById('job-label').value.trim() || 'your repair';
+        document.getElementById('outTotal').textContent = fmt(total, sym);
+        document.getElementById('outProfit').textContent = fmt(profit, sym);
+        document.getElementById('outMargin').textContent = margin.toFixed(1) + '%';
+        document.getElementById('outMarkup').textContent = markup.toFixed(1) + '%';
+        document.getElementById('outTrueCost').textContent = fmt(trueCost, sym);
+
+        const marginEl = document.getElementById('outMargin');
+        marginEl.className = 'val ' + (margin >= 45 ? 'good' : margin >= 25 ? 'warn' : 'bad');
+
+        document.getElementById('breakdownBox').innerHTML = `
+          <div><span>Parts Billed to Customer:</span><strong>${fmt(billedParts, sym)}</strong></div>
+          <div><span>Bench Labor:</span><strong>${fmt(laborFee, sym)}</strong></div>
+          <div><span>DOA Risk Reserve (${doaBuffer}%):</span><strong>-${fmt(doaCost, sym)}</strong></div>
+          <div><span>Tax (${taxRate}%):</span><strong>${fmt(taxAmt, sym)}</strong></div>
+        `;
+
         lastQuoteText =
-          `Repair Estimate for ${jobName}:
-` +
-          `• Parts: ${fmt(billedPart)}
-` +
-          `• Labor: ${fmt(billedLabor)}
-` +
-          (taxRate > 0 ? `• Tax (${taxRate}%): ${fmt(total - subtotal)}
-` : '') +
-          `• Total Estimate: ${fmt(total)}
-` +
-          `Let us know if you'd like to go ahead!`;
+`Repair Estimate — ${device}
+Service: ${issue}
+Parts & Labor: ${fmt(subtotal, sym)}${taxRate > 0 ? `\nTax (${taxRate}%): ${fmt(taxAmt, sym)}` : ''}
+Total Estimate: ${fmt(total, sym)}
+Turnaround: ${turnaround}
+Warranty: ${warranty}
+Reply to confirm and we'll get this scheduled for you.`;
       } else {
-        const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
-        const price = parseFloat(document.getElementById('retail-price').value) || 0;
-        const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+        const item = document.getElementById('retailItem').value.trim() || 'Accessory / Part';
+        const cost = parseFloat(document.getElementById('retailCost').value) || 0;
+        const price = parseFloat(document.getElementById('retailPrice').value) || 0;
+        const taxRate = parseFloat(document.getElementById('retailTax').value) || 0;
 
-        hardCost = cost + extra;
-        subtotal = price;
-        total = price;
+        const taxAmt = price * (taxRate / 100);
+        const total = price + taxAmt;
+        const profit = price - cost;
+        const margin = price > 0 ? (profit / price) * 100 : 0;
+        const markup = cost > 0 ? (profit / cost) * 100 : 0;
+
+        document.getElementById('outTotal').textContent = fmt(total, sym);
+        document.getElementById('outProfit').textContent = fmt(profit, sym);
+        document.getElementById('outMargin').textContent = margin.toFixed(1) + '%';
+        document.getElementById('outMarkup').textContent = markup.toFixed(1) + '%';
+        document.getElementById('outTrueCost').textContent = fmt(cost, sym);
+
+        const marginEl = document.getElementById('outMargin');
+        marginEl.className = 'val ' + (margin >= 45 ? 'good' : margin >= 25 ? 'warn' : 'bad');
+
+        document.getElementById('breakdownBox').innerHTML = `
+          <div><span>Pre-Tax Price:</span><strong>${fmt(price, sym)}</strong></div>
+          <div><span>Unit Cost:</span><strong>-${fmt(cost, sym)}</strong></div>
+          <div><span>Tax (${taxRate}%):</span><strong>${fmt(taxAmt, sym)}</strong></div>
+        `;
 
         lastQuoteText =
-          `Price Breakdown:
-` +
-          `• Item Price: ${fmt(subtotal)}
-` +
-          `• Net Profit: ${fmt(subtotal - hardCost)}`;
-      }
-
-      const profit = subtotal - hardCost;
-      const margin = subtotal > 0 ? (profit / subtotal) * 100 : 0;
-      const markup = hardCost > 0 ? (profit / hardCost) * 100 : 0;
-
-      document.getElementById('out-margin').textContent = margin.toFixed(1) + '%';
-      document.getElementById('out-total').textContent = fmt(total);
-      document.getElementById('out-subtotal').textContent = fmt(subtotal);
-      document.getElementById('out-cost').textContent = fmt(hardCost);
-      document.getElementById('out-profit').textContent = fmt(profit);
-      document.getElementById('out-markup').textContent = markup.toFixed(1) + '%';
-
-      const pill = document.getElementById('health-pill');
-      pill.className = 'health-pill';
-      if (margin >= 40) {
-        pill.classList.add('health-good');
-        pill.textContent = 'Strong Margin';
-      } else if (margin >= 20) {
-        pill.classList.add('health-warn');
-        pill.textContent = 'Moderate Margin';
-      } else {
-        pill.classList.add('health-bad');
-        pill.textContent = 'Low / At-Risk Margin';
+`Price Quote — ${item}
+Subtotal: ${fmt(price, sym)}${taxRate > 0 ? `\nTax (${taxRate}%): ${fmt(taxAmt, sym)}` : ''}
+Total: ${fmt(total, sym)}`;
       }
     }
 
     function copyQuote() {
       navigator.clipboard.writeText(lastQuoteText).then(() => {
-        const btn = document.getElementById('copy-btn');
-        const orig = btn.textContent;
-        btn.textContent = 'Copied to Clipboard!';
-        setTimeout(() => btn.textContent = orig, 1800);
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied to Clipboard ✓';
+        setTimeout(() => { btn.textContent = 'Copy Customer Quote (SMS / WhatsApp)'; }, 1800);
       });
     }
 
     function resetForm() {
-      if (mode === 'repair') {
-        document.getElementById('job-label').value = '';
-        document.getElementById('part-cost').value = 45;
-        document.getElementById('part-markup').value = 35;
-        document.getElementById('labor-rate').value = 65;
-        document.getElementById('labor-hours').value = 1;
-        document.getElementById('tax-rate').value = 0;
-      } else {
-        document.getElementById('retail-cost').value = 30;
-        document.getElementById('retail-price').value = 55;
-        document.getElementById('retail-extra').value = 0;
-      }
-      calculate();
+      document.getElementById('deviceModel').value = '';
+      document.getElementById('repairIssue').value = '';
+      document.getElementById('turnaround').value = 'Same day (2 hrs)';
+      document.getElementById('warranty').value = '90-day parts & labor';
+      document.getElementById('partCost').value = 65;
+      document.getElementById('partMarkup').value = 40;
+      setDoa(8);
+      document.getElementById('laborFee').value = 55;
+      document.getElementById('taxRate').value = 0;
+      calc();
     }
 
-    calculate();
+    document.getElementById('currency').addEventListener('change', calc);
+    calc();
   </script>
 </body>
 </html>
