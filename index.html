@@ -600,9 +600,14 @@
           <li><span>Net Profit</span> <strong id="out-profit">$0.00</strong></li>
           <li><span>Effective Markup</span> <strong id="out-markup">0.0%</strong></li>
         </ul>
-
+        
+        <div class="field" style="margin-bottom: 10px;">
+          <input type="text" id="shop-name" placeholder="Your Shop Name (optional, for print header)" oninput="calculate()" />
+        </div>
         <button class="btn-primary" id="copy-btn" onclick="copyQuote()">Copy Customer Quote</button>
+        <button class="btn-ghost" onclick="window.print()">Print / Save PDF Quote</button>
         <button class="btn-ghost" onclick="resetForm()">Reset Values</button>
+        
       </div>
     </div>
 
@@ -639,6 +644,8 @@
       </div>
       <a class="cta-link" href="https://aghilesbuilds.aghilesoussadi.workers.dev/" target="_blank" rel="noopener">View Web Services →</a>
     </aside>
+  <!-- PRINT-ONLY CUSTOMER ESTIMATE -->
+    <div id="print-sheet"></div>
   </div>
 
   <script>
@@ -744,7 +751,66 @@
       document.getElementById('out-cost').textContent = fmt(hardCost);
       document.getElementById('out-profit').textContent = fmt(profit);
       document.getElementById('out-markup').textContent = markup.toFixed(1) + '%';
+      
+      const shopName = (document.getElementById('shop-name')?.value.trim()) || 'Repair Service Estimate';
+      const today = new Date().toLocaleDateString();
+      if (mode === 'repair') {
+        const partCost = parseFloat(document.getElementById('part-cost').value) || 0;
+        const partMarkup = parseFloat(document.getElementById('part-markup').value) || 0;
+        const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
+        const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+        const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
+        const billedPart = partCost * (1 + partMarkup / 100);
+        const billedLabor = laborRate * laborHours;
+        const jobName = document.getElementById('job-label').value.trim() || 'Device Diagnostic & Repair';
+        const turnaround = document.getElementById('job-turnaround').value.trim() || 'TBD';
+        const warranty = document.getElementById('job-warranty').value.trim() || 'Standard shop warranty';
 
+        document.getElementById('print-sheet').innerHTML = `
+          <div class="ps-header">
+            <div>
+              <div class="ps-title">${shopName}</div>
+              <div style="font-size:0.9rem;color:#15803d;font-weight:700;">CUSTOMER REPAIR ESTIMATE</div>
+            </div>
+            <div class="ps-meta">
+              <div><strong>Date:</strong> ${today}</div>
+              <div><strong>Est. Turnaround:</strong> ${turnaround}</div>
+            </div>
+          </div>
+          <div class="ps-box">
+            <div><strong>Device / Service:</strong> ${jobName}</div>
+            <div style="margin-top:4px;"><strong>Warranty Included:</strong> ${warranty}</div>
+          </div>
+          <table class="ps-table">
+            <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Replacement Parts</td><td>${fmt(billedPart)}</td></tr>
+              <tr><td>Service &amp; Bench Labor</td><td>${fmt(billedLabor)}</td></tr>
+              ${taxRate > 0 ? `<tr><td>Tax / VAT (${taxRate}%)</td><td>${fmt(total - subtotal)}</td></tr>` : ''}
+              <tr class="ps-total"><td>Total Estimate</td><td>${fmt(total)}</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.84rem;color:#555;">Estimate valid for 14 days. Customer will be contacted before any additional work is performed.</p>
+          <div class="ps-sign">
+            <div>Customer Approval Signature</div>
+            <div>Date</div>
+          </div>
+        `;
+      } else {
+        document.getElementById('print-sheet').innerHTML = `
+          <div class="ps-header">
+            <div class="ps-title">${shopName}</div>
+            <div class="ps-meta"><strong>Date:</strong> ${today}</div>
+          </div>
+          <table class="ps-table">
+            <thead><tr><th>Item</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr class="ps-total"><td>Product / Accessory Quote</td><td>${fmt(total)}</td></tr>
+            </tbody>
+          </table>
+        `;
+    }
+    
       const pill = document.getElementById('health-pill');
       pill.className = 'health-pill';
       if (margin >= 40) {
