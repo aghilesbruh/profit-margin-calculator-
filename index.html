@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="77q8ge6jPdMmI4KlEMnWwANShsVzMkBrA2ecfbV3S2E" />
   <title>Free Profit Margin & Repair Quote Calculator | AghilesBuilds</title>
   <meta name="description" content="100% free, instant profit margin, markup, and repair shop quote calculator. No signup required. Calculate net profit, true margin, and copy customer quotes in seconds." />
   <style>
@@ -417,6 +416,18 @@
 
           <div class="row-2">
             <div class="field">
+              <label for="job-turnaround">Turnaround Time <span>(optional)</span></label>
+              <input type="text" id="job-turnaround" placeholder="e.g. Same day (~2 hrs)" oninput="calculate()" />
+            </div>
+
+            <div class="field">
+              <label for="job-warranty">Warranty <span>(optional)</span></label>
+              <input type="text" id="job-warranty" placeholder="e.g. 90-day parts & labor" oninput="calculate()" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
               <label for="part-cost">Replacement Part Cost</label>
               <div class="input-wrap">
                 <span class="prefix curr-sym">$</span>
@@ -435,6 +446,20 @@
                 <button type="button" class="preset-btn" onclick="setVal('part-markup', 35)">35%</button>
                 <button type="button" class="preset-btn" onclick="setVal('part-markup', 50)">50%</button>
               </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="doa-buffer">DOA / Warranty Defect Buffer % <span>(covers defective/returned parts)</span></label>
+            <div class="input-wrap">
+              <input type="number" id="doa-buffer" class="has-suffix" value="5" min="0" max="100" step="0.5" oninput="calculate()" />
+              <span class="suffix">%</span>
+            </div>
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 0)">0%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 5)">5%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 8)">8%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 15)">15% (OLED/Fragile)</button>
             </div>
           </div>
 
@@ -521,7 +546,7 @@
         <ul class="stat-list">
           <li><span>Total Customer Quote</span> <strong id="out-total">$0.00</strong></li>
           <li><span>Pre-Tax Revenue</span> <strong id="out-subtotal">$0.00</strong></li>
-          <li><span>Your Hard Cost</span> <strong id="out-cost">$0.00</strong></li>
+          <li><span>Your Hard Cost (incl. DOA)</span> <strong id="out-cost">$0.00</strong></li>
           <li><span>Net Profit</span> <strong id="out-profit">$0.00</strong></li>
           <li><span>Effective Markup</span> <strong id="out-markup">0.0%</strong></li>
         </ul>
@@ -618,29 +643,31 @@
       if (mode === 'repair') {
         const partCost = parseFloat(document.getElementById('part-cost').value) || 0;
         const partMarkup = parseFloat(document.getElementById('part-markup').value) || 0;
+        const doaBuffer = parseFloat(document.getElementById('doa-buffer').value) || 0;
         const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
         const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
         const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
 
+        const doaReserve = partCost * (doaBuffer / 100);
         const billedPart = partCost * (1 + partMarkup / 100);
         const billedLabor = laborRate * laborHours;
 
-        hardCost = partCost;
+        hardCost = partCost + doaReserve;
         subtotal = billedPart + billedLabor;
         total = subtotal * (1 + taxRate / 100);
 
         const jobName = document.getElementById('job-label').value.trim() || 'your repair';
+        const turnaround = document.getElementById('job-turnaround').value.trim();
+        const warranty = document.getElementById('job-warranty').value.trim();
+
         lastQuoteText =
-          `Repair Estimate for ${jobName}:
-` +
-          `• Parts: ${fmt(billedPart)}
-` +
-          `• Labor: ${fmt(billedLabor)}
-` +
-          (taxRate > 0 ? `• Tax (${taxRate}%): ${fmt(total - subtotal)}
-` : '') +
-              `• Total Estimate: ${fmt(total)}
-` +
+          `Repair Estimate for ${jobName}:\n` +
+          `• Parts: ${fmt(billedPart)}\n` +
+          `• Labor: ${fmt(billedLabor)}\n` +
+          (taxRate > 0 ? `• Tax (${taxRate}%): ${fmt(total - subtotal)}\n` : '') +
+          `• Total Estimate: ${fmt(total)}\n` +
+          (turnaround ? `• Turnaround: ${turnaround}\n` : '') +
+          (warranty ? `• Warranty: ${warranty}\n` : '') +
           `Let us know if you'd like to go ahead!`;
       } else {
         const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
@@ -652,10 +679,8 @@
         total = price;
 
         lastQuoteText =
-          `Price Breakdown:
-` +
-          `• Item Price: ${fmt(subtotal)}
-` +
+          `Price Breakdown:\n` +
+          `• Item Price: ${fmt(subtotal)}\n` +
           `• Net Profit: ${fmt(subtotal - hardCost)}`;
       }
 
@@ -696,8 +721,11 @@
     function resetForm() {
       if (mode === 'repair') {
         document.getElementById('job-label').value = '';
+        document.getElementById('job-turnaround').value = '';
+        document.getElementById('job-warranty').value = '';
         document.getElementById('part-cost').value = 45;
         document.getElementById('part-markup').value = 35;
+        document.getElementById('doa-buffer').value = 5;
         document.getElementById('labor-rate').value = 65;
         document.getElementById('labor-hours').value = 1;
         document.getElementById('tax-rate').value = 0;
