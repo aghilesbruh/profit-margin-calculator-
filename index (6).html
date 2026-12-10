@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Profit Margin & Repair Quote Calculator | AghilesBuilds</title>
+  <meta name="description" content="100% free, instant profit margin, markup, and repair shop quote calculator. No signup required. Calculate net profit, true margin, and copy customer quotes in seconds." />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f3faf6;
+      --surface: #ffffff;
+      --text: #0f1f17;
+      --muted: #526b5e;
+      --border: #d4e6dc;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-soft: #ecfdf3;
+      --primary-border: #bbf7d0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --yellow-bg: #fef9c3;
+      --yellow-text: #854d0e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    /* Controls Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .currency-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .curr-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .curr-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Main Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(15, 31, 23, 0.05);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field label span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .prefix, .suffix {
+      position: absolute;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .prefix { left: 12px; }
+    .suffix { right: 12px; }
+
+    input[type="number"], input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.98rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input.has-prefix { padding-left: 28px; }
+    input.has-suffix { padding-right: 28px; }
+
+    input:focus { border-color: var(--primary); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Results Card */
+    .result-hero {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-hero .label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .result-hero .big-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .health-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .health-good { background: var(--green-bg); color: var(--green-text); }
+    .health-warn { background: var(--yellow-bg); color: var(--yellow-text); }
+    .health-bad  { background: var(--red-bg); color: var(--red-text); }
+
+    .stat-list {
+      list-style: none;
+      margin-bottom: 18px;
+    }
+
+    .stat-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.93rem;
+    }
+
+    .stat-list li:last-child { border-bottom: none; }
+    .stat-list strong { font-weight: 700; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-ghost {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    /* Receipt History & Warranty Lookup */
+    .history-card { margin-top: 24px; }
+    .auth-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .auth-row input { flex: 1; min-width: 180px; }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .w-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .w-active { background: var(--green-bg); color: var(--green-text); }
+    .w-expired { background: var(--red-bg); color: var(--red-text); }
+
+    /* SEO & Info Section */
+    .info-section {
+      margin-top: 36px;
+      display: grid;
+      gap: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: var(--bg); font-weight: 700; }
+
+    /* Agency Funnel Footer */
+    .cta-banner {
+      margin-top: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cta-banner h3 { font-size: 1.05rem; margin-bottom: 3px; }
+    .cta-banner p { font-size: 0.9rem; color: var(--muted); }
+
+    .cta-link {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .cta-link:hover { background: var(--primary-hover); }
+    .hidden { display: none; }
+
+    /* Printable Customer Quote Sheet */
+    #print-sheet { display: none; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container > *:not(#print-sheet) { display: none !important; }
+      #print-sheet {
+        display: block !important;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px;
+        color: #111;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .ps-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #15803d;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+      }
+      .ps-title { font-size: 1.4rem; font-weight: 800; color: #0f1f17; }
+      .ps-meta { text-align: right; font-size: 0.88rem; color: #444; }
+      .ps-box {
+        background: #f8faf9;
+        border: 1px solid #d4e6dc;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 18px;
+        font-size: 0.94rem;
+      }
+      .ps-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+      .ps-table th, .ps-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      .ps-table td:last-child, .ps-table th:last-child { text-align: right; }
+      .ps-total { font-size: 1.15rem; font-weight: 800; background: #ecfdf3; }
+      .ps-sign {
+        margin-top: 36px;
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        font-size: 0.85rem;
+        color: #555;
+      }
+      .ps-sign div { flex: 1; border-top: 1px solid #999; padding-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">100% FREE • INSTANT • WARRANTY TRACKER</span>
+      <h1>Profit Margin Calculator</h1>
+      <p>Calculate true profit margin, markup, and customer repair quotes in seconds. Built for independent repair shops, technicians, and small businesses.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-repair" onclick="switchMode('repair')">Repair / Service Job</button>
+        <button class="tab-btn" id="tab-retail" onclick="switchMode('retail')">Product / Retail</button>
+      </div>
+
+      <div class="currency-group" aria-label="Currency selector">
+        <button class="curr-btn active" onclick="setCurrency('$', this)">$ USD</button>
+        <button class="curr-btn" onclick="setCurrency('£', this)">£ GBP</button>
+        <button class="curr-btn" onclick="setCurrency('€', this)">€ EUR</button>
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <!-- INPUTS -->
+      <div class="card">
+        <h2 id="form-title">Repair Job Costs & Pricing</h2>
+
+        <!-- REPAIR MODE INPUTS -->
+        <div id="inputs-repair">
+          <div class="field">
+            <label for="cust-name">Customer Name <span>(for receipt &amp; warranty lookup)</span></label>
+            <input type="text" id="cust-name" placeholder="e.g. John Doe" />
+          </div>
+
+          <div class="field">
+            <label for="job-label">Device / Service Name <span>(optional, for quote)</span></label>
+            <input type="text" id="job-label" placeholder="e.g. iPhone 14 Screen Replacement" oninput="calculate()" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="job-turnaround">Turnaround Time <span>(optional)</span></label>
+              <input type="text" id="job-turnaround" placeholder="e.g. Same day (~2 hrs)" oninput="calculate()" />
+            </div>
+
+            <div class="field">
+              <label for="job-warranty">Warranty Label <span>(for quote)</span></label>
+              <input type="text" id="job-warranty" placeholder="e.g. 90-day parts & labor" oninput="calculate()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="warranty-days">Warranty Period (Days) <span>(for automatic expiration tracking)</span></label>
+            <input type="number" id="warranty-days" value="90" min="0" step="1" />
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="setVal('warranty-days', 0)">None</button>
+              <button type="button" class="preset-btn" onclick="setVal('warranty-days', 30)">30d</button>
+              <button type="button" class="preset-btn" onclick="setVal('warranty-days', 90)">90d</button>
+              <button type="button" class="preset-btn" onclick="setVal('warranty-days', 180)">180d</button>
+              <button type="button" class="preset-btn" onclick="setVal('warranty-days', 365)">1 yr</button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="part-cost">Replacement Part Cost</label>
+              <div class="input-wrap">
+                <span class="prefix curr-sym">$</span>
+                <input type="number" id="part-cost" class="has-prefix" value="45" min="0" step="0.01" oninput="calculate()" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="part-markup">Part Markup %</label>
+              <div class="input-wrap">
+                <input type="number" id="part-markup" class="has-suffix" value="35" min="0" step="1" oninput="calculate()" />
+                <span class="suffix">%</span>
+              </div>
+              <div class="presets">
+                <button type="button" class="preset-btn" onclick="setVal('part-markup', 20)">20%</button>
+                <button type="button" class="preset-btn" onclick="setVal('part-markup', 35)">35%</button>
+                <button type="button" class="preset-btn" onclick="setVal('part-markup', 50)">50%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="doa-buffer">DOA / Warranty Defect Buffer % <span>(covers defective/returned parts)</span></label>
+            <div class="input-wrap">
+              <input type="number" id="doa-buffer" class="has-suffix" value="5" min="0" max="100" step="0.5" oninput="calculate()" />
+              <span class="suffix">%</span>
+            </div>
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 0)">0%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 5)">5%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 8)">8%</button>
+              <button type="button" class="preset-btn" onclick="setVal('doa-buffer', 15)">15% (OLED/Fragile)</button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="labor-rate">Labor Rate / Flat Fee</label>
+              <div class="input-wrap">
+                <span class="prefix curr-sym">$</span>
+                <input type="number" id="labor-rate" class="has-prefix" value="65" min="0" step="0.01" oninput="calculate()" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="labor-hours">Bench Hours <span>(1 = flat fee)</span></label>
+              <div class="input-wrap">
+                <input type="number" id="labor-hours" class="has-suffix" value="1" min="0" step="0.25" oninput="calculate()" />
+                <span class="suffix">hr</span>
+              </div>
+              <div class="presets">
+                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 0.5)">30m</button>
+                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 1)">1h</button>
+                <button type="button" class="preset-btn" onclick="setVal('labor-hours', 1.5)">1.5h</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tax-rate">Sales Tax / VAT % <span>(optional)</span></label>
+            <div class="input-wrap">
+              <input type="number" id="tax-rate" class="has-suffix" value="0" min="0" step="0.1" oninput="calculate()" />
+              <span class="suffix">%</span>
+            </div>
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 0)">0%</button>
+              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 8.25)">8.25% (US)</button>
+              <button type="button" class="preset-btn" onclick="setVal('tax-rate', 20)">20% (UK VAT)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RETAIL MODE INPUTS -->
+        <div id="inputs-retail" class="hidden">
+          <div class="field">
+            <label for="retail-cost">Item Wholesale / Supplier Cost</label>
+            <div class="input-wrap">
+              <span class="prefix curr-sym">$</span>
+              <input type="number" id="retail-cost" class="has-prefix" value="30" min="0" step="0.01" oninput="calculate()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="retail-price">Customer Selling Price (Pre-Tax)</label>
+            <div class="input-wrap">
+              <span class="prefix curr-sym">$</span>
+              <input type="number" id="retail-price" class="has-prefix" value="55" min="0" step="0.01" oninput="calculate()" />
+            </div>
+            <div class="presets">
+              <button type="button" class="preset-btn" onclick="applyTargetMargin(25)">25% Margin</button>
+              <button type="button" class="preset-btn" onclick="applyTargetMargin(40)">40% Margin</button>
+              <button type="button" class="preset-btn" onclick="applyTargetMargin(50)">50% Margin</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="retail-extra">Shipping / Payment Fee <span>(optional)</span></label>
+            <div class="input-wrap">
+              <span class="prefix curr-sym">$</span>
+              <input type="number" id="retail-extra" class="has-prefix" value="0" min="0" step="0.01" oninput="calculate()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTPUTS -->
+      <div class="card">
+        <h2>Profit & Quote Breakdown</h2>
+
+        <div class="result-hero">
+          <div class="label">True Profit Margin</div>
+          <div class="big-num" id="out-margin">0.0%</div>
+          <span class="health-pill health-good" id="health-pill">Healthy Margin</span>
+        </div>
+
+        <ul class="stat-list">
+          <li><span>Total Customer Quote</span> <strong id="out-total">$0.00</strong></li>
+          <li><span>Pre-Tax Revenue</span> <strong id="out-subtotal">$0.00</strong></li>
+          <li><span>Your Hard Cost (incl. DOA)</span> <strong id="out-cost">$0.00</strong></li>
+          <li><span>Net Profit</span> <strong id="out-profit">$0.00</strong></li>
+          <li><span>Effective Markup</span> <strong id="out-markup">0.0%</strong></li>
+        </ul>
+
+        <div class="field" style="margin-bottom: 10px;">
+          <input type="text" id="shop-name" placeholder="Your Shop Name (optional, for print header)" oninput="calculate()" />
+        </div>
+        <button class="btn-primary" id="copy-btn" onclick="copyQuote()">Copy Customer Quote</button>
+        <button class="btn-ghost" id="save-receipt-btn" style="border-color: var(--primary); color: var(--primary);" onclick="handleSaveReceipt()">Save Receipt to History</button>
+        <button class="btn-ghost" onclick="window.print()">Print / Save PDF Quote</button>
+        <button class="btn-ghost" onclick="resetForm()">Reset Values</button>
+      </div>
+    </div>
+
+    <!-- SAVED RECEIPTS & WARRANTY LOOKUP -->
+    <section class="card history-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="border:none; margin:0; padding:0;">Saved Receipts &amp; Warranty Lookup</h2>
+        <button id="logout-btn" class="preset-btn hidden" onclick="signOutUser()">Log Out</button>
+      </div>
+
+      <!-- Logged Out View -->
+      <div id="auth-box">
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">Log in or create a free shop account to save receipts and look up customer warranties anytime.</p>
+        <div class="auth-row">
+          <input type="email" id="auth-email" placeholder="Shop Email" />
+          <input type="password" id="auth-pass" placeholder="Password (min 6 chars)" />
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-primary" style="flex:1;" onclick="authAction('login')">Log In</button>
+          <button class="btn-ghost" style="flex:1; margin-top:0;" onclick="authAction('signup')">Create Account</button>
+        </div>
+      </div>
+
+      <!-- Logged In View -->
+      <div id="history-box" class="hidden">
+        <input type="text" id="warranty-search" placeholder="Type customer name to check warranty..." oninput="loadHistory(this.value)" />
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- SEO CONTENT & REFERENCE TABLE -->
+    <section class="info-section">
+      <div class="card">
+        <h2>Margin vs. Markup Quick Reference</h2>
+        <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 10px;">
+          <strong>Profit Margin</strong> is the percentage of the final selling price you keep as profit. <strong>Markup</strong> is the percentage added on top of your supplier cost. A 50% markup equals a 33.3% profit margin.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Markup %</th>
+              <th>Profit Margin %</th>
+              <th>Multiplier (Cost ×)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>20%</td><td>16.7%</td><td>1.20×</td></tr>
+            <tr><td>35%</td><td>25.9%</td><td>1.35×</td></tr>
+            <tr><td>50%</td><td>33.3%</td><td>1.50×</td></tr>
+            <tr><td>100%</td><td>50.0%</td><td>2.00×</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO FUNNEL -->
+    <aside class="cta-banner">
+      <div>
+        <h3>Built by AghilesBuilds</h3>
+        <p>Run a repair shop or local business? I build fast, mobile-first websites and custom quote tools starting at $55.</p>
+      </div>
+      <a class="cta-link" href="https://aghilesbuilds.aghilesoussadi.workers.dev/" target="_blank" rel="noopener">View Web Services →</a>
+    </aside>
+
+    <!-- PRINT-ONLY CUSTOMER ESTIMATE -->
+    <div id="print-sheet"></div>
+  </div>
+
+  <script>
+    let mode = 'repair';
+    let currency = '$';
+    let lastQuoteText = '';
+
+    function fmt(num) {
+      return currency + (isFinite(num) ? num.toFixed(2) : '0.00');
+    }
+
+    function setCurrency(sym, btn) {
+      currency = sym;
+      document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.curr-sym').forEach(el => el.textContent = sym);
+      calculate();
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById('tab-repair').classList.toggle('active', mode === 'repair');
+      document.getElementById('tab-retail').classList.toggle('active', mode === 'retail');
+      document.getElementById('inputs-repair').classList.toggle('hidden', mode !== 'repair');
+      document.getElementById('inputs-retail').classList.toggle('hidden', mode !== 'retail');
+      document.getElementById('form-title').textContent =
+        mode === 'repair' ? 'Repair Job Costs & Pricing' : 'Product Cost & Selling Price';
+      calculate();
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function applyTargetMargin(targetPct) {
+      const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
+      const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+      const totalCost = cost + extra;
+      if (targetPct < 100 && totalCost > 0) {
+        const price = totalCost / (1 - targetPct / 100);
+        document.getElementById('retail-price').value = price.toFixed(2);
+        calculate();
+      }
+    }
+
+    function calculate() {
+      let hardCost = 0;
+      let subtotal = 0;
+      let total = 0;
+
+      if (mode === 'repair') {
+        const partCost = parseFloat(document.getElementById('part-cost').value) || 0;
+        const partMarkup = parseFloat(document.getElementById('part-markup').value) || 0;
+        const doaBuffer = parseFloat(document.getElementById('doa-buffer').value) || 0;
+        const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
+        const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+        const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
+
+        const doaReserve = partCost * (doaBuffer / 100);
+        const billedPart = partCost * (1 + partMarkup / 100);
+        const billedLabor = laborRate * laborHours;
+
+        hardCost = partCost + doaReserve;
+        subtotal = billedPart + billedLabor;
+        total = subtotal * (1 + taxRate / 100);
+
+        const jobName = document.getElementById('job-label').value.trim() || 'your repair';
+        const turnaround = document.getElementById('job-turnaround').value.trim();
+        const warranty = document.getElementById('job-warranty').value.trim();
+
+        lastQuoteText =
+          `Repair Estimate for ${jobName}:\n` +
+          `• Parts: ${fmt(billedPart)}\n` +
+          `• Labor: ${fmt(billedLabor)}\n` +
+          (taxRate > 0 ? `• Tax (${taxRate}%): ${fmt(total - subtotal)}\n` : '') +
+          `• Total Estimate: ${fmt(total)}\n` +
+          (turnaround ? `• Turnaround: ${turnaround}\n` : '') +
+          (warranty ? `• Warranty: ${warranty}\n` : '') +
+          `Let us know if you'd like to go ahead!`;
+      } else {
+        const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
+        const price = parseFloat(document.getElementById('retail-price').value) || 0;
+        const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+
+        hardCost = cost + extra;
+        subtotal = price;
+        total = price;
+
+        lastQuoteText =
+          `Price Breakdown:\n` +
+          `• Item Price: ${fmt(subtotal)}\n` +
+          `• Net Profit: ${fmt(subtotal - hardCost)}`;
+      }
+
+      const profit = subtotal - hardCost;
+      const margin = subtotal > 0 ? (profit / subtotal) * 100 : 0;
+      const markup = hardCost > 0 ? (profit / hardCost) * 100 : 0;
+
+      document.getElementById('out-margin').textContent = margin.toFixed(1) + '%';
+      document.getElementById('out-total').textContent = fmt(total);
+      document.getElementById('out-subtotal').textContent = fmt(subtotal);
+      document.getElementById('out-cost').textContent = fmt(hardCost);
+      document.getElementById('out-profit').textContent = fmt(profit);
+      document.getElementById('out-markup').textContent = markup.toFixed(1) + '%';
+
+      const shopName = (document.getElementById('shop-name')?.value.trim()) || 'Repair Service Estimate';
+      const today = new Date().toLocaleDateString();
+      if (mode === 'repair') {
+        const partCost = parseFloat(document.getElementById('part-cost').value) || 0;
+        const partMarkup = parseFloat(document.getElementById('part-markup').value) || 0;
+        const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
+        const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+        const taxRate = parseFloat(document.getElementById('tax-rate').value) || 0;
+        const billedPart = partCost * (1 + partMarkup / 100);
+        const billedLabor = laborRate * laborHours;
+        const jobName = document.getElementById('job-label').value.trim() || 'Device Diagnostic & Repair';
+        const turnaround = document.getElementById('job-turnaround').value.trim() || 'TBD';
+        const warranty = document.getElementById('job-warranty').value.trim() || 'Standard shop warranty';
+
+        document.getElementById('print-sheet').innerHTML = `
+          <div class="ps-header">
+            <div>
+              <div class="ps-title">${shopName}</div>
+              <div style="font-size:0.9rem;color:#15803d;font-weight:700;">CUSTOMER REPAIR ESTIMATE</div>
+            </div>
+            <div class="ps-meta">
+              <div><strong>Date:</strong> ${today}</div>
+              <div><strong>Est. Turnaround:</strong> ${turnaround}</div>
+            </div>
+          </div>
+          <div class="ps-box">
+            <div><strong>Device / Service:</strong> ${jobName}</div>
+            <div style="margin-top:4px;"><strong>Warranty Included:</strong> ${warranty}</div>
+          </div>
+          <table class="ps-table">
+            <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Replacement Parts</td><td>${fmt(billedPart)}</td></tr>
+              <tr><td>Service &amp; Bench Labor</td><td>${fmt(billedLabor)}</td></tr>
+              ${taxRate > 0 ? `<tr><td>Tax / VAT (${taxRate}%)</td><td>${fmt(total - subtotal)}</td></tr>` : ''}
+              <tr class="ps-total"><td>Total Estimate</td><td>${fmt(total)}</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.84rem;color:#555;">Estimate valid for 14 days. Customer will be contacted before any additional work is performed.</p>
+          <div class="ps-sign">
+            <div>Customer Approval Signature</div>
+            <div>Date</div>
+          </div>
+        `;
+      } else {
+        document.getElementById('print-sheet').innerHTML = `
+          <div class="ps-header">
+            <div class="ps-title">${shopName}</div>
+            <div class="ps-meta"><strong>Date:</strong> ${today}</div>
+          </div>
+          <table class="ps-table">
+            <thead><tr><th>Item</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr class="ps-total"><td>Product / Accessory Quote</td><td>${fmt(total)}</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      const pill = document.getElementById('health-pill');
+      pill.className = 'health-pill';
+      if (margin >= 40) {
+        pill.classList.add('health-good');
+        pill.textContent = 'Strong Margin';
+      } else if (margin >= 20) {
+        pill.classList.add('health-warn');
+        pill.textContent = 'Moderate Margin';
+      } else {
+        pill.classList.add('health-bad');
+        pill.textContent = 'Low / At-Risk Margin';
+      }
+    }
+
+    function copyQuote() {
+      navigator.clipboard.writeText(lastQuoteText).then(() => {
+        const btn = document.getElementById('copy-btn');
+        const orig = btn.textContent;
+        btn.textContent = 'Copied to Clipboard!';
+        setTimeout(() => btn.textContent = orig, 1800);
+      });
+    }
+
+    function resetForm() {
+      if (mode === 'repair') {
+        document.getElementById('cust-name').value = '';
+        document.getElementById('job-label').value = '';
+        document.getElementById('job-turnaround').value = '';
+        document.getElementById('job-warranty').value = '';
+        document.getElementById('warranty-days').value = 90;
+        document.getElementById('part-cost').value = 45;
+        document.getElementById('part-markup').value = 35;
+        document.getElementById('doa-buffer').value = 5;
+        document.getElementById('labor-rate').value = 65;
+        document.getElementById('labor-hours').value = 1;
+        document.getElementById('tax-rate').value = 0;
+      } else {
+        document.getElementById('retail-cost').value = 30;
+        document.getElementById('retail-price').value = 55;
+        document.getElementById('retail-extra').value = 0;
+      }
+      calculate();
+    }
+
+    // --- SUPABASE RECEIPT & WARRANTY SYSTEM ---
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function checkUser() {
+      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
+      const { data: { user } } = await sb.auth.getUser();
+      document.getElementById('auth-box').classList.toggle('hidden', !!user);
+      document.getElementById('history-box').classList.toggle('hidden', !user);
+      document.getElementById('logout-btn').classList.toggle('hidden', !user);
+      if (user) loadHistory();
+    }
+
+    async function authAction(type) {
+      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+        return alert('Add your Supabase URL and Anon Key in index.html first.');
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-pass').value;
+      if (!email || !password) return alert('Enter email and password.');
+
+      const res = type === 'signup'
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+
+      if (res.error) return alert(res.error.message);
+      if (type === 'signup') {
+        alert('Account created!');
+      }
+      checkUser();
+    }
+
+    async function signOutUser() {
+      await sb.auth.signOut();
+      checkUser();
+    }
+
+    async function handleSaveReceipt() {
+      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+        return alert('Add your Supabase URL and Anon Key in index.html first.');
+      }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) {
+        document.getElementById('auth-box').scrollIntoView({ behavior: 'smooth' });
+        return alert('Log in or create a free shop account below first to save receipts.');
+      }
+
+      const customerName = document.getElementById('cust-name').value.trim() || 'Walk-in Customer';
+      const deviceService = document.getElementById('job-label').value.trim() || (mode === 'repair' ? 'Repair Service' : 'Retail Item');
+      const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+      const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+      const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
+      const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
+
+      const btn = document.getElementById('save-receipt-btn');
+      btn.textContent = 'Saving...';
+
+      const { error } = await sb.from('receipts').insert([{
+        user_id: user.id,
+        customer_name: customerName,
+        device_service: deviceService,
+        total_quote: totalQuote,
+        net_profit: netProfit,
+        margin_pct: marginPct,
+        warranty_days: warrantyDays
+      }]);
+
+      btn.textContent = 'Save Receipt to History';
+      if (error) return alert('Error saving: ' + error.message);
+
+      btn.textContent = 'Saved to History!';
+      setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
+      loadHistory(document.getElementById('warranty-search').value);
+    }
+
+    async function loadHistory(search = '') {
+      let query = sb.from('receipts').select('*').order('created_at', { ascending: false });
+      if (search.trim()) {
+        query = query.ilike('customer_name', `%${search.trim()}%`);
+      }
+      const { data } = await query;
+
+      const list = document.getElementById('history-list');
+      if (!data || !data.length) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;margin-top:12px;">No matching receipts found.</p>';
+        return;
+      }
+
+      list.innerHTML = data.map(r => {
+        const exp = new Date(r.created_at);
+        exp.setDate(exp.getDate() + (r.warranty_days || 0));
+        const daysLeft = Math.ceil((exp - new Date()) / (1000 * 60 * 60 * 24));
+        const badge = !r.warranty_days
+          ? '<span class="w-badge w-expired">No Warranty</span>'
+          : daysLeft > 0
+            ? `<span class="w-badge w-active">Active (${daysLeft}d left)</span>`
+            : '<span class="w-badge w-expired">Expired</span>';
+
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${r.customer_name}</strong> — ${r.device_service}<br>
+              <span style="font-size:0.82rem;color:var(--muted);">
+                ${new Date(r.created_at).toLocaleDateString()} • Quote: ${currency}${Number(r.total_quote).toFixed(2)} • Profit: ${currency}${Number(r.net_profit).toFixed(2)} (${r.margin_pct}%)
+              </span>
+            </div>
+            <div>${badge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    calculate();
+    checkUser();
+  </script>
+</body>
+</html>
