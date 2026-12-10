@@ -1007,44 +1007,85 @@
       setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
       loadHistory(document.getElementById('warranty-search').value);
     }
+   let allReceiptsCache = [];
+   let showAllReceipts = false;
 
-    async function loadHistory(search = '') {
-      let query = sb.from('receipts').select('*').order('created_at', { ascending: false });
-      if (search.trim()) {
-        query = query.ilike('customer_name', `%${search.trim()}%`);
-      }
-      const { data } = await query;
+    async function loadHistory() {
+     const { data, error } = await sb
+      .from('receipts')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-      const list = document.getElementById('history-list');
-      if (!data || !data.length) {
-        list.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;margin-top:12px;">No matching receipts found.</p>';
-        return;
-      }
-
-      list.innerHTML = data.map(r => {
-        const exp = new Date(r.created_at);
-        exp.setDate(exp.getDate() + (r.warranty_days || 0));
-        const daysLeft = Math.ceil((exp - new Date()) / (1000 * 60 * 60 * 24));
-        const badge = !r.warranty_days
-          ? '<span class="w-badge w-expired">No Warranty</span>'
-          : daysLeft > 0
-            ? `<span class="w-badge w-active">Active (${daysLeft}d left)</span>`
-            : '<span class="w-badge w-expired">Expired</span>';
-
-        return `
-          <div class="history-item">
-            <div>
-              <strong>${r.customer_name}</strong> — ${r.device_service}<br>
-              <span style="font-size:0.82rem;color:var(--muted);">
-                ${new Date(r.created_at).toLocaleDateString()} • Quote: ${currency}${Number(r.total_quote).toFixed(2)} • Profit: ${currency}${Number(r.net_profit).toFixed(2)} (${r.margin_pct}%)
-              </span>
-            </div>
-            <div>${badge}</div>
-          </div>
-        `;
-      }).join('');
+    if (error) {
+      document.getElementById('history-list').innerHTML = '<p>Could not load history.</p>';
+      return;
     }
 
+    allReceiptsCache = data || [];
+    renderHistory();
+  }
+
+  function toggleAllReceipts() {
+    showAllReceipts = !showAllReceipts;
+    document.getElementById('toggle-all-btn').textContent = showAllReceipts ? 'Recent Only' : 'Show All';
+    renderHistory();
+  }
+
+  function renderHistory() {
+   const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+   const listEl = document.getElementById('history-list');
+
+  let filtered = allReceiptsCache.filter((item) => {
+    const cust = (item.customer_name || '').toLowerCase();
+    const dev = (item.device_service || '').toLowerCase();
+    return !query || cust.includes(query) || dev.includes(query);
+  });
+
+  if (!query && !showAllReceipts) {
+    filtered = filtered.slice(0, 8);
+  }
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<p style="margin-top:12px;">No matching receipts found.</p>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((item) => {
+    const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+    const days = Number(item.warranty_days) || 0;
+    const createdMs = item.created_at ? new Date(item.created_at).getTime() : Date.now();
+    const elapsedDays = Math.floor((Date.now() - createdMs) / 86400000);
+    const remaining = days - elapsedDays;
+
+    const badge = days > 0
+      ? (remaining >= 0
+          ? `<span class="w-badge w-active">Active (${remaining}d left)</span>`
+          : `<span class="w-badge w-expired">Expired</span>`)
+      : '';
+
+    return `
+      <div class="history-item">
+        <div>
+          <strong>${item.customer_name || 'Walk-in'}</strong> — ${item.device_service || 'Repair'}
+          <div style="font-size:0.85rem;opacity:0.8;margin-top:2px;">
+            ${dateStr} • Quote: $${Number(item.total_quote || 0).toFixed(2)} • Profit: $${Number(item.net_profit || 0).toFixed(2)} (${Number(item.margin_pct || 0).toFixed(1)}%)
+          </div>
+          ${badge ? `<div style="margin-top:6px;">${badge}</div>` : ''}
+        </div>
+        <button type="button" onclick="deleteReceipt('${item.id}')" style="padding:6px 10px;font-size:0.82rem;cursor:pointer;">Delete</button>
+      </div>
+    `;
+  }).join('');
+}
+
+  async function deleteReceipt(id) {
+  if (!confirm('Delete this receipt from history?')) return;
+  const { error } = await sb.from('receipts').delete().eq('id', id);
+  if (error) return alert('Error deleting receipt: ' + error.message);
+  loadHistory();
+}
+    
+ 
     calculate();
     checkUser();
   </script>
