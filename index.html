@@ -676,7 +676,10 @@
 
       <!-- Logged In View -->
       <div id="history-box" class="hidden">
-        <input type="text" id="warranty-search" placeholder="Type customer name to check warranty..." oninput="loadHistory(this.value)" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input type="text" id="history-search" placeholder="Search customer or device..." oninput="renderHistory()" style="flex:1;min-width:180px;" />
+        <button type="button" id="toggle-all-btn" onclick="toggleAllReceipts()" style="padding:8px 12px;cursor:pointer;">Show All</button>
+        </div>
         <div id="history-list"></div>
       </div>
     </section>
