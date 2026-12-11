@@ -1164,11 +1164,11 @@ function renderHistory() {
       const remaining = days - elapsedDays;
 
       const badge = !days
-        ? '<span class="w-badge w-expired">No Warranty</span>'
-        : remaining > 0
-          ? `<span class="w-badge w-active">Active (${remaining}d left)</span>`
-          : '<span class="w-badge w-expired">Expired</span>';
-
+     ? '<span class="w-badge" style="background:var(--bg);color:var(--muted);border:1px solid var(--border);">Retail / No Warranty</span>'
+       : remaining > 0
+     ? `<span class="w-badge w-active">Active (${remaining}d left)</span>`
+     : '<span class="w-badge w-expired">Expired</span>';
+      
       return `
         <div class="history-item">
           <div>
