@@ -455,6 +455,31 @@
       }
       .ps-sign div { flex: 1; border-top: 1px solid #999; padding-top: 6px; }
     }
+    .day-group { margin-top: 16px; }
+   .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    } 
+.day-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+.day-meta { font-size: 0.8rem; color: var(--muted); }
+.day-profit { text-align: right; }
+.day-profit-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+.day-profit-val { font-weight: 800; font-size: 0.98rem; color: var(--primary); }
+    
   </style>
 </head>
 <body>
@@ -1030,12 +1055,42 @@
     document.getElementById('toggle-all-btn').textContent = showAllReceipts ? 'Recent Only' : 'Show All';
     renderHistory();
   }
+   function getDayKey(dateInput) {
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return String(dateInput || 'unknown');
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
-  function renderHistory() {
-   const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
-   const listEl = document.getElementById('history-list');
+function formatDayHeading(dateInput) {
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return String(dateInput || 'Unknown Date');
 
-  let filtered = allReceiptsCache.filter((item) => {
+  const now = new Date();
+  const yest = new Date();
+  yest.setDate(now.getDate() - 1);
+
+  const sameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  const label = d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+
+  if (sameDay(d, now)) return `Today • ${label}`;
+  if (sameDay(d, yest)) return `Yesterday • ${label}`;
+  return label;
+}
+
+function renderHistory() {
+  const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+  const listEl = document.getElementById('history-list');
+
+  let filtered = allReceiptsCache.filter(item => {
     const cust = (item.customer_name || '').toLowerCase();
     const dev = (item.device_service || '').toLowerCase();
     return !query || cust.includes(query) || dev.includes(query);
@@ -1046,38 +1101,72 @@
   }
 
   if (!filtered.length) {
-    listEl.innerHTML = '<p style="margin-top:12px;">No matching receipts found.</p>';
+    listEl.innerHTML = '<p style="margin-top:12px;color:var(--muted);font-size:0.88rem;">No matching receipts found.</p>';
     return;
   }
 
-  listEl.innerHTML = filtered.map((item) => {
-    const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
-    const days = Number(item.warranty_days) || 0;
-    const createdMs = item.created_at ? new Date(item.created_at).getTime() : Date.now();
-    const elapsedDays = Math.floor((Date.now() - createdMs) / 86400000);
-    const remaining = days - elapsedDays;
+  const groups = {};
+  filtered.forEach(item => {
+    const key = getDayKey(item.created_at);
+    if (!groups[key]) {
+      groups[key] = {
+        heading: formatDayHeading(item.created_at),
+        items: [],
+        totalQuote: 0,
+        totalProfit: 0
+      };
+    }
+    groups[key].items.push(item);
+    groups[key].totalQuote += Number(item.total_quote) || 0;
+    groups[key].totalProfit += Number(item.net_profit) || 0;
+  });
 
-    const badge = days > 0
-      ? (remaining >= 0
+  listEl.innerHTML = Object.values(groups).map(g => {
+    const cardsHtml = g.items.map(item => {
+      const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+      const days = Number(item.warranty_days) || 0;
+      const createdMs = item.created_at ? new Date(item.created_at).getTime() : Date.now();
+      const elapsedDays = Math.floor((Date.now() - createdMs) / (1000 * 60 * 60 * 24));
+      const remaining = days - elapsedDays;
+
+      const badge = !days
+        ? '<span class="w-badge w-expired">No Warranty</span>'
+        : remaining > 0
           ? `<span class="w-badge w-active">Active (${remaining}d left)</span>`
-          : `<span class="w-badge w-expired">Expired</span>`)
-      : '';
+          : '<span class="w-badge w-expired">Expired</span>';
+
+      return `
+        <div class="history-item">
+          <div>
+            <strong>${item.customer_name}</strong> — ${item.device_service}
+            <div style="font-size:0.85rem;color:var(--muted);margin-top:2px;">
+              ${dateStr} • Quote: ${currency}${Number(item.total_quote).toFixed(2)} • Profit: ${currency}${Number(item.net_profit).toFixed(2)} (${item.margin_pct}%)
+            </div>
+            <div style="margin-top:6px;">${badge}</div>
+          </div>
+          <button type="button" onclick="deleteReceipt('${item.id}')" class="preset-btn">Delete</button>
+        </div>
+      `;
+    }).join('');
 
     return `
-      <div class="history-item">
-        <div>
-          <strong>${item.customer_name || 'Walk-in'}</strong> — ${item.device_service || 'Repair'}
-          <div style="font-size:0.85rem;opacity:0.8;margin-top:2px;">
-            ${dateStr} • Quote: $${Number(item.total_quote || 0).toFixed(2)} • Profit: $${Number(item.net_profit || 0).toFixed(2)} (${Number(item.margin_pct || 0).toFixed(1)}%)
+      <div class="day-group">
+        <div class="day-header">
+          <div>
+            <div class="day-title">${g.heading}</div>
+            <div class="day-meta">${g.items.length} receipt${g.items.length > 1 ? 's' : ''} • Revenue: ${currency}${g.totalQuote.toFixed(2)}</div>
           </div>
-          ${badge ? `<div style="margin-top:6px;">${badge}</div>` : ''}
+          <div class="day-profit">
+            <div class="day-profit-label">Day Profit</div>
+            <div class="day-profit-val">+${currency}${g.totalProfit.toFixed(2)}</div>
+          </div>
         </div>
-        <button type="button" onclick="deleteReceipt('${item.id}')" style="padding:6px 10px;font-size:0.82rem;cursor:pointer;">Delete</button>
+        ${cardsHtml}
       </div>
     `;
   }).join('');
 }
-
+  
   async function deleteReceipt(id) {
   if (!confirm('Delete this receipt from history?')) return;
   const { error } = await sb.from('receipts').delete().eq('id', id);
