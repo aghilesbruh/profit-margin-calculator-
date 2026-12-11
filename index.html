@@ -621,6 +621,16 @@
         <!-- RETAIL MODE INPUTS -->
         <div id="inputs-retail" class="hidden">
           <div class="field">
+         <label for="retail-cust">Customer Name <span>(optional, for receipt)</span></label>
+         <input type="text" id="retail-cust" placeholder="e.g. Walk-in or John Doe" />
+          </div>
+
+        <div class="field">
+        <label for="retail-item">Item / Product Name <span>(optional, for quote &amp; receipt)</span></label>
+        <input type="text" id="retail-item" placeholder="e.g. 65W USB-C GaN Charger" oninput="calculate()" />
+         </div>
+          
+          <div class="field">
             <label for="retail-cost">Item Wholesale / Supplier Cost</label>
             <div class="input-wrap">
               <span class="prefix curr-sym">$</span>
@@ -826,18 +836,21 @@
           (warranty ? `• Warranty: ${warranty}\n` : '') +
           `Let us know if you'd like to go ahead!`;
       } else {
-        const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
-        const price = parseFloat(document.getElementById('retail-price').value) || 0;
-        const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+       const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
+       const price = parseFloat(document.getElementById('retail-price').value) || 0;
+       const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+       const itemName = (document.getElementById('retail-item')?.value.trim()) || 'Retail Item';
 
-        hardCost = cost + extra;
-        subtotal = price;
-        total = price;
+       hardCost = cost + extra;
+       subtotal = price;
+       total = price;
 
-        lastQuoteText =
-          `Price Breakdown:\n` +
-          `• Item Price: ${fmt(subtotal)}\n` +
-          `• Net Profit: ${fmt(subtotal - hardCost)}`;
+     lastQuoteText =
+       `Product Quote — ${itemName}:\n` +
+       `• Selling Price: ${fmt(subtotal)}\n` +
+       (extra > 0 ? `• Shipping / Fee: ${fmt(extra)}\n` : '') +
+       `• Net Profit: ${fmt(subtotal - hardCost)}`;
+        
       }
 
       const profit = subtotal - hardCost;
@@ -899,18 +912,34 @@
           </div>
         `;
       } else {
-        document.getElementById('print-sheet').innerHTML = `
-          <div class="ps-header">
-            <div class="ps-title">${shopName}</div>
-            <div class="ps-meta"><strong>Date:</strong> ${today}</div>
-          </div>
-          <table class="ps-table">
-            <thead><tr><th>Item</th><th>Total</th></tr></thead>
-            <tbody>
-              <tr class="ps-total"><td>Product / Accessory Quote</td><td>${fmt(total)}</td></tr>
-            </tbody>
-          </table>
-        `;
+      const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
+     const price = parseFloat(document.getElementById('retail-price').value) || 0;
+    const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
+   const itemName = (document.getElementById('retail-item')?.value.trim()) || 'Product / Accessory Quote';
+  const custName = (document.getElementById('retail-cust')?.value.trim()) || '';
+
+    document.getElementById('print-sheet').innerHTML = `
+      <div class="ps-header">
+        <div>
+        <div class="ps-title">${shopName}</div>
+        <div style="font-size:0.9rem;color:#15803d;font-weight:700;">PRODUCT / RETAIL QUOTE</div>
+        </div>
+       <div class="ps-meta">
+        <div><strong>Date:</strong> ${today}</div>
+        ${custName ? `<div><strong>Customer:</strong> ${custName}</div>` : ''}
+      </div>
+     </div>
+     <table class="ps-table">
+      <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>${itemName}</td><td>${fmt(price)}</td></tr>
+        ${extra > 0 ? `<tr><td>Shipping / Payment Fee</td><td>${fmt(extra)}</td></tr>` : ''}
+        <tr class="ps-total"><td>Total Price</td><td>${fmt(total)}</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.84rem;color:#555;">Quote valid for 7 days. Stock and pricing subject to availability.</p>
+     `;
+        
       }
 
       const pill = document.getElementById('health-pill');
@@ -1005,8 +1034,13 @@
         return alert('Log in or create a free shop account below first to save receipts.');
       }
 
-      const customerName = document.getElementById('cust-name').value.trim() || 'Walk-in Customer';
-      const deviceService = document.getElementById('job-label').value.trim() || (mode === 'repair' ? 'Repair Service' : 'Retail Item');
+     const isRetail = mode !== 'repair';
+     const customerName = isRetail
+    ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
+    : (document.getElementById('cust-name').value.trim() || 'Walk-in Customer');
+     const deviceService = isRetail
+     ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
+     : (document.getElementById('job-label').value.trim() || 'Repair Service');
       const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
       const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
       const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
