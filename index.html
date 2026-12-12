@@ -479,7 +479,80 @@
   color: var(--primary);
 }
 .day-profit-val { font-weight: 800; font-size: 0.98rem; color: var(--primary); }
-    
+
+    .summary-card { margin-top: 24px; }
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .summary-head h2 { border: none; margin: 0; padding: 0; }
+    .summary-sub { font-size: 0.84rem; color: var(--muted); }
+    .summary-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .summary-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .summary-split { grid-template-columns: 1fr; }
+    }
+    .summary-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .summary-col-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .summary-metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 0.9rem;
+    }
+    .profit-amt { color: var(--primary); }
+    .summary-combined {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .combined-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.94rem;
+    }
+    .combined-line.sub {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--primary-border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  
   </style>
 </head>
 <body>
@@ -743,7 +816,56 @@
         </table>
       </div>
     </section>
+       <!-- MONTHLY & YEARLY PROFIT / REVENUE SUMMARY -->
+    <section class="card summary-card" id="profit-summary-card">
+      <div class="summary-head">
+        <div>
+          <h2>Monthly &amp; Yearly Profit Summary</h2>
+          <p class="summary-sub">Calculated from your saved receipts</p>
+        </div>
+        <span class="summary-badge" id="summary-period-badge">Current Period</span>
+      </div>
 
+      <div class="summary-split">
+        <!-- Repair Column -->
+        <div class="summary-col">
+          <div class="summary-col-title">Repairs / Service</div>
+          <div class="summary-metric">
+            <span>Monthly Profit</span>
+            <strong class="profit-amt" id="sum-month-repair">$0.00</strong>
+          </div>
+          <div class="summary-metric">
+            <span>Yearly Profit</span>
+            <strong id="sum-year-repair">$0.00</strong>
+          </div>
+        </div>
+
+        <!-- Retail Column -->
+        <div class="summary-col">
+          <div class="summary-col-title">Product / Retail</div>
+          <div class="summary-metric">
+            <span>Monthly Profit</span>
+            <strong class="profit-amt" id="sum-month-retail">$0.00</strong>
+          </div>
+          <div class="summary-metric">
+            <span>Yearly Profit</span>
+            <strong id="sum-year-retail">$0.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-combined">
+        <div class="combined-line">
+          <span>Monthly Profit (Repairs + Retail)</span>
+          <strong class="profit-amt" id="sum-month-profit-total">$0.00</strong>
+        </div>
+        <div class="combined-line sub">
+          <span>Monthly Revenue (Gross Quotes)</span>
+          <strong id="sum-month-revenue-total">$0.00</strong>
+        </div>
+      </div>
+    </section>
+    
     <!-- PORTFOLIO FUNNEL -->
     <aside class="cta-banner">
       <div>
