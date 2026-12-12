@@ -894,6 +894,7 @@
       btn.classList.add('active');
       document.querySelectorAll('.curr-sym').forEach(el => el.textContent = sym);
       calculate();
+      updateProfitSummary(); 
     }
 
     function switchMode(newMode) {
@@ -912,7 +913,7 @@
       calculate();
     }
 
-    function applyTargetMargin(targetPct) {
+      function applyTargetMargin(targetPct) {
       const cost = parseFloat(document.getElementById('retail-cost').value) || 0;
       const extra = parseFloat(document.getElementById('retail-extra').value) || 0;
       const totalCost = cost + extra;
@@ -922,7 +923,58 @@
         calculate();
       }
     }
+      function updateProfitSummary() {
+      const now = new Date();
+      const curMonth = now.getMonth();
+      const curYear = now.getFullYear();
 
+      const monthName = now.toLocaleDateString(undefined, { month: 'short' });
+      const badgeEl = document.getElementById('summary-period-badge');
+      if (badgeEl) badgeEl.textContent = `${monthName} ${curYear} • ${curYear}`;
+
+      let monthRepairProfit = 0;
+      let monthRetailProfit = 0;
+      let yearRepairProfit = 0;
+      let yearRetailProfit = 0;
+      let monthRevenue = 0;
+
+      (allReceiptsCache || []).forEach(item => {
+        if (!item.created_at) return;
+        const d = new Date(item.created_at);
+        if (isNaN(d.getTime())) return;
+
+        const profit = Number(item.net_profit) || 0;
+        const revenue = Number(item.total_quote) || 0;
+        const isRetail = !(Number(item.warranty_days) > 0);
+
+        if (d.getFullYear() === curYear) {
+          if (isRetail) {
+            yearRetailProfit += profit;
+          } else {
+            yearRepairProfit += profit;
+          }
+
+          if (d.getMonth() === curMonth) {
+            monthRevenue += revenue;
+            if (isRetail) {
+              monthRetailProfit += profit;
+            } else {
+              monthRepairProfit += profit;
+            }
+          }
+        }
+      });
+
+      const monthCombinedProfit = monthRepairProfit + monthRetailProfit;
+
+      document.getElementById('sum-month-repair').textContent = fmt(monthRepairProfit);
+      document.getElementById('sum-year-repair').textContent = fmt(yearRepairProfit);
+      document.getElementById('sum-month-retail').textContent = fmt(monthRetailProfit);
+      document.getElementById('sum-year-retail').textContent = fmt(yearRetailProfit);
+      document.getElementById('sum-month-profit-total').textContent = fmt(monthCombinedProfit);
+      document.getElementById('sum-month-revenue-total').textContent = fmt(monthRevenue);
+        }
+    
     function calculate() {
       let hardCost = 0;
       let subtotal = 0;
@@ -1243,6 +1295,7 @@ function formatDayHeading(dateInput) {
 }
 
 function renderHistory() {
+  updateProfitSummary();
   const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
   const listEl = document.getElementById('history-list');
 
