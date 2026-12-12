@@ -1353,10 +1353,12 @@ function renderHistory() {
             </div>
             <div style="margin-top:6px;">${badge}</div>
           </div>
-          <button type="button" onclick="deleteReceipt('${item.id}')" class="preset-btn">Delete</button>
-        </div>
-      `;
-    }).join('');
+           <div style="display:flex;gap:6px;">
+            <button type="button" onclick="reprintReceipt('${item.id}')" class="preset-btn">Reprint</button>
+            <button type="button" onclick="deleteReceipt('${item.id}')" class="preset-btn">Delete</button>
+          </div>
+        `;
+      }).join('');
 
     return `
       <div class="day-group">
@@ -1382,8 +1384,48 @@ function renderHistory() {
   if (error) return alert('Error deleting receipt: ' + error.message);
   loadHistory();
 }
+      function reprintReceipt(id) {
+      const item = (allReceiptsCache || []).find(r => String(r.id) === String(id));
+      if (!item) return alert('Receipt not found.');
+
+      const shopName = (document.getElementById('shop-name')?.value.trim()) || 'Shop Receipt & Warranty Copy';
+      const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : new Date().toLocaleDateString();
+      const days = Number(item.warranty_days) || 0;
+      const totalAmt = Number(item.total_quote) || 0;
+      const warrantyText = days > 0 ? `${days}-day shop warranty` : 'Retail / No Warranty';
+
+      document.getElementById('print-sheet').innerHTML = `
+        <div class="ps-header">
+          <div>
+            <div class="ps-title">${shopName}</div>
+            <div style="font-size:0.9rem;color:#15803d;font-weight:700;">SAVED RECEIPT / WARRANTY COPY</div>
+          </div>
+          <div class="ps-meta">
+            <div><strong>Date:</strong> ${dateStr}</div>
+            <div><strong>Warranty:</strong> ${warrantyText}</div>
+          </div>
+        </div>
+        <div class="ps-box">
+          <div style="margin-bottom:4px;"><strong>Customer:</strong> ${item.customer_name || 'Walk-in Customer'}</div>
+          <div><strong>Device / Service / Item:</strong> ${item.device_service || 'Service / Product'}</div>
+        </div>
+        <table class="ps-table">
+          <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td>${item.device_service || 'Service / Product'}</td><td>${fmt(totalAmt)}</td></tr>
+            <tr class="ps-total"><td>Total Paid / Quoted</td><td>${fmt(totalAmt)}</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.84rem;color:#555;">Keep this receipt for warranty lookup and service verification.</p>
+        <div class="ps-sign">
+          <div>Customer Signature</div>
+          <div>Date</div>
+        </div>
+      `;
+
+      window.print();
+              }
     
- 
     calculate();
     checkUser();
   </script>
