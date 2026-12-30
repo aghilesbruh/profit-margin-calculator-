@@ -1245,14 +1245,16 @@
     _local: true
   };
 
-  // Always save locally first (offline / logged out safe)
+  // Logged out → save locally only
+  if (!user) {
   const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
   localList.unshift(localReceipt);
   localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
+}
 
-  // Sync to Supabase only if logged in
-  if (user) {
-    try {
+  // Logged in → sync to Supabase
+   if (user) {
+     try {
       const { error } = await sb.from('receipts').insert([{
         user_id: user.id,
         customer_name: customerName,
