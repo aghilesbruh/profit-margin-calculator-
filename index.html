@@ -1252,9 +1252,9 @@
   localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
 }
 
-  // Logged in → sync to Supabase
-   if (user) {
-     try {
+   // Logged in → sync to Supabase
+     if (user) {
+       try {
       const { error } = await sb.from('receipts').insert([{
         user_id: user.id,
         customer_name: customerName,
@@ -1265,10 +1265,13 @@
         warranty_days: warrantyDays
       }]);
       if (error) throw error;
-    } catch (err) {
-      console.warn('Cloud save failed, local copy kept:', err);
-    }
-  }
+      } catch (err) {
+       console.warn('Cloud save failed, local receipt kept:', err);
+       const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+       localList.unshift(localReceipt);
+       localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
+       }
+         }
 
   if (btn) {
      btn.textContent = 'Saved to History!';
