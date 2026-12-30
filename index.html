@@ -1198,35 +1198,35 @@
     }
 
     async function handleSaveReceipt() {
-  let user = null;
-  try {
+    let user = null;
+   try {
     if (typeof sb !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
       const { data: { session } } = await sb.auth.getSession();
       user = session?.user || null;
     }
-  } catch (e) {
+   } catch (e) {
     user = null;
-  }
+   }
 
-  const isRetail = mode !== 'repair';
-  const customerName = isRetail
+   const isRetail = mode !== 'repair';
+   const customerName = isRetail
     ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
     : (document.getElementById('cust-name').value.trim() || 'Walk-in Customer');
 
-  const deviceService = isRetail
+   const deviceService = isRetail
     ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
     : (document.getElementById('job-label').value.trim() || 'Repair Service');
 
-  const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-  const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-  const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
-  const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
+   const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+   const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+   const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
+   const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
 
-  const btn = document.getElementById('save-receipt-btn');
-  if (btn) btn.textContent = 'Saving...';
-
-  // 1. Save locally first (works offline / logged out)
-  const localReceipt = {
+   const btn = document.getElementById('save-receipt-btn');
+   if (btn) btn.textContent = 'Saving...';
+ 
+   // 1. Save locally first (works offline / logged out)
+    const localReceipt = {
     id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'local_' + Date.now(),
     user_id: user?.id || 'local',
     customer_name: customerName,
@@ -1236,15 +1236,15 @@
     margin_pct: marginPct,
     warranty_days: warrantyDays,
     created_at: new Date().toISOString()
-  };
-  const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
-  localList.unshift(localReceipt);
-  localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
+   };
+   const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+   localList.unshift(localReceipt);
+   localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
 
-  // 2. If logged in, sync to Supabase
-  if (user) {
-    try {
-      const { error } = await sb.from('receipts').insert([{
+   // 2. If logged in, sync to Supabase
+   if (user) {
+     try {
+       const { error } = await sb.from('receipts').insert([{
         user_id: user.id,
         customer_name: customerName,
         device_service: deviceService,
@@ -1252,23 +1252,23 @@
         net_profit: netProfit,
         margin_pct: marginPct,
         warranty_days: warrantyDays
-      }]);
-      if (error) throw error;
-    } catch (err) {
-      console.warn('Cloud save failed, local receipt kept:', err);
-    }
-  }
+       }]);
+       if (error) throw error;
+     } catch (err) {
+       console.warn('Cloud save failed, local receipt kept:', err);
+     }
+   }
 
-  if (btn) {
+   if (btn) {
     btn.textContent = 'Saved to History!';
     setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
-  }
+   }
 
-  // 3. Refresh UI using your original function
-  if (typeof loadHistory === 'function') {
-    loadHistory(document.getElementById('warranty-search')?.value || '');
-  }
-}
+   // 3. Refresh UI using your original function
+   if (typeof loadHistory === 'function') {
+     loadHistory(document.getElementById('warranty-search')?.value || '');
+   }
+ }
 
    let allReceiptsCache = [];
    let showAllReceipts = false;
