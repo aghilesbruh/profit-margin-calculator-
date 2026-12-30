@@ -1197,55 +1197,108 @@
       checkUser();
     }
 
-    async function handleSaveReceipt() {
-      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
-        return alert('Add your Supabase URL and Anon Key in index.html first.');
-        }
-      let user = null;
-    try {
-      if (typeof sb !== 'undefined') {
-      const { data: { session } } = await sb.auth.getSession();
-      user = session?.user || null;
-       }
-      } catch (e) {
-      user = null;
-         }
-      
-     const isRetail = mode !== 'repair';
-     const customerName = isRetail
-    ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
-    : (document.getElementById('cust-name').value.trim() || 'Walk-in Customer');
-     const deviceService = isRetail
-     ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
-     : (document.getElementById('job-label').value.trim() || 'Repair Service');
-      const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-      const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-      const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
-      const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
-
-      const btn = document.getElementById('save-receipt-btn');
-      btn.textContent = 'Saving...';
-
-      const { error } = await sb.from('receipts').insert([{
-        user_id: user.id,
-        customer_name: customerName,
-        device_service: deviceService,
-        total_quote: totalQuote,
-        net_profit: netProfit,
-        margin_pct: marginPct,
-        warranty_days: warrantyDays
-      }]);
-
-      btn.textContent = 'Save Receipt to History';
-      if (error) return alert('Error saving: ' + error.message);
-
-      btn.textContent = 'Saved to History!';
-      setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
-      loadHistory(document.getElementById('warranty-search').value);
+  async function handleSaveReceipt() {
+   // 1. Get logged-in user safely — DO NOT block if logged out
+   let user = null;
+   try {
+     if (typeof sb !== 'undefined' && typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+       const { data: { session } } = await sb.auth.getSession();
+       user = session?.user || null;
+     }
+   } catch (e) {
+     user = null;
     }
-   let allReceiptsCache = [];
-   let showAllReceipts = false;
 
+    // 2. Read values from UI (same IDs you already use)
+    const isRetail = mode !== 'repair';
+    const customerName = isRetail
+      ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
+      : (document.getElementById('cust-name').value.trim() || 'Walk-in Customer');
+
+    const deviceService = isRetail
+      ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
+      : (document.getElementById('job-label').value.trim() || 'Repair Service');
+
+   const totalQuote = parseFloat((document.getElementById('out-total').textContent || '').replace(/[^0-9.-]+/g, '')) || 0;
+   const netProfit = parseFloat((document.getElementById('out-profit').textContent || '').replace(/[^0-9.-]+/g, '')) || 0;
+   const marginPct = parseFloat((document.getElementById('out-margin').textContent || '').replace(/[^0-9.-]+/g, '')) || 0;
+   const warrantyDays = mode === 'repair'
+    ? (parseInt(document.getElementById('warranty-days')?.value) || 0)
+    : 0;
+
+   const btn = document.getElementById('save-receipt-btn');
+   if (btn) {
+     btn.disabled = true;
+     btn.textContent = 'Saving...';
+   }
+
+    const receipt = {
+     id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'local_' + Date.now(),
+     customer_name: customerName,
+     device_service: deviceService,
+     total_quote: totalQuote,
+     net_profit: netProfit,
+     margin_pct: marginPct,
+     warranty_days: warrantyDays,
+     created_at: new Date().toISOString()
+     };
+
+    // 3. ALWAYS save locally first (works offline & logged out)
+    const localKey = 'pm_local_receipts';
+    const localList = JSON.parse(localStorage.getItem(localKey) || '[]');
+    localList.unshift(receipt);
+    localStorage.setItem(localKey, JSON.stringify(localList.slice(0, 100)));
+
+    // 4. If logged out, show local history in the UI without forcing login
+    if (!user) {
+      const historyBox = document.getElementById('history-box');
+      const historyList = document.getElementById('history-list');
+      if (historyBox) historyBox.classList.remove('hidden');
+      if (historyList) {
+       historyList.innerHTML = localList.slice(0, 50).map(r => `
+        <div style="padding:10px;border-bottom:1px solid var(--border);font-size:0.88rem;">
+          <strong>${escapeHtml(r.customer_name)}</strong> — ${escapeHtml(r.device_service)}<br>
+          Quote: $${Number(r.total_quote).toFixed(2)} · Margin: ${Number(r.margin_pct).toFixed(1)}% · Warranty: ${r.warranty_days}d
+           <span style="opacity:0.6;font-size:0.78rem;"> (Local)</span>
+         </div>
+       `).join('');
+     }
+      if (btn) {
+       btn.disabled = false;
+       btn.textContent = 'Save Receipt';
+      }
+      return;
+    }
+
+  // 5. Logged in → sync to Supabase (if offline/fails, local copy stays safe)
+    try {
+      const { error } = await sb.from('receipts').insert([{
+      user_id: user.id,
+      customer_name: customerName,
+      device_service: deviceService,
+      total_quote: totalQuote,
+      net_profit: netProfit,
+      margin_pct: marginPct,
+      warranty_days: warrantyDays
+      }]);
+      if (error) throw error;
+     } catch (err) {
+      console.warn('Cloud save failed, local receipt kept:', err);
+     }
+
+     if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Save Receipt';
+    }
+
+     if (typeof renderHistory === 'function') renderHistory();
+      }
+   
+    function escapeHtml(str) {
+     return String(str || '').replace(/[&<>"']/g, m => ({
+       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+     }[m]));
+    }
     async function loadHistory() {
      const { data, error } = await sb
       .from('receipts')
