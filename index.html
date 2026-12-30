@@ -1247,11 +1247,11 @@
 
   // Logged out → save locally only
   if (!user) {
-  const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
-  localList.unshift(localReceipt);
-  localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
-}
-
+    const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+    localList.unshift(localReceipt);
+    localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
+   }
+  
    // Logged in → sync to Supabase
      if (user) {
        try {
