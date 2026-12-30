@@ -1166,15 +1166,21 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_I0AEKmXYnKh14eIt_7XKmg_3mXZiC7e';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    async function checkUser() {
-      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
-      const { data: { user } } = await sb.auth.getUser();
-      document.getElementById('auth-box').classList.toggle('hidden', !!user);
-      document.getElementById('history-box').classList.toggle('hidden', !user);
-      document.getElementById('logout-btn').classList.toggle('hidden', !user);
-      if (user) loadHistory();
-    }
-
+   async function checkUser() {
+   if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
+   let user = null;
+   try {
+     const { data } = await sb.auth.getUser();
+     user = data?.user || null;
+   }  catch (e) {
+     user = null;
+   }
+    document.getElementById('auth-box').classList.toggle('hidden', !!user);
+    document.getElementById('history-box').classList.remove('hidden');
+    document.getElementById('logout-btn').classList.toggle('hidden', !user);
+    loadHistory();
+      }
+    
     async function authAction(type) {
       if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
         return alert('Add your Supabase URL and Anon Key in index.html first.');
@@ -1200,30 +1206,53 @@
     }
 
     async function handleSaveReceipt() {
-      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
-        return alert('Add your Supabase URL and Anon Key in index.html first.');
-      }
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) {
-        document.getElementById('auth-box').scrollIntoView({ behavior: 'smooth' });
-        return alert('Log in or create a free shop account below first to save receipts.');
-      }
+  let user = null;
+  try {
+    if (typeof sb !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+      const { data: { session } } = await sb.auth.getSession();
+      user = session?.user || null;
+    }
+  } catch (e) {
+    user = null;
+  }
 
-     const isRetail = mode !== 'repair';
-     const customerName = isRetail
+  const isRetail = mode !== 'repair';
+  const customerName = isRetail
     ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
     : (document.getElementById('cust-name').value.trim() || 'Walk-in Customer');
-     const deviceService = isRetail
-     ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
-     : (document.getElementById('job-label').value.trim() || 'Repair Service');
-      const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-      const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
-      const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
-      const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
 
-      const btn = document.getElementById('save-receipt-btn');
-      btn.textContent = 'Saving...';
+  const deviceService = isRetail
+    ? ((document.getElementById('retail-item')?.value.trim()) || 'Retail Product')
+    : (document.getElementById('job-label').value.trim() || 'Repair Service');
 
+  const totalQuote = parseFloat(document.getElementById('out-total').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+  const netProfit = parseFloat(document.getElementById('out-profit').textContent.replace(/[^0-9.-]+/g, '')) || 0;
+  const marginPct = parseFloat(document.getElementById('out-margin').textContent) || 0;
+  const warrantyDays = mode === 'repair' ? (parseInt(document.getElementById('warranty-days').value) || 0) : 0;
+
+  const btn = document.getElementById('save-receipt-btn');
+  if (btn) btn.textContent = 'Saving...';
+
+  const localReceipt = {
+    id: 'local_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    customer_name: customerName,
+    device_service: deviceService,
+    total_quote: totalQuote,
+    net_profit: netProfit,
+    margin_pct: marginPct,
+    warranty_days: warrantyDays,
+    created_at: new Date().toISOString(),
+    _local: true
+  };
+
+  // Always save locally first (offline / logged out safe)
+  const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+  localList.unshift(localReceipt);
+  localStorage.setItem('pm_local_receipts', JSON.stringify(localList.slice(0, 100)));
+
+  // Sync to Supabase only if logged in
+  if (user) {
+    try {
       const { error } = await sb.from('receipts').insert([{
         user_id: user.id,
         customer_name: customerName,
@@ -1233,31 +1262,47 @@
         margin_pct: marginPct,
         warranty_days: warrantyDays
       }]);
-
-      btn.textContent = 'Save Receipt to History';
-      if (error) return alert('Error saving: ' + error.message);
-
-      btn.textContent = 'Saved to History!';
-      setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
-      loadHistory(document.getElementById('warranty-search').value);
+      if (error) throw error;
+    } catch (err) {
+      console.warn('Cloud save failed, local copy kept:', err);
     }
-   let allReceiptsCache = [];
-   let showAllReceipts = false;
+  }
+
+  if (btn) {
+     btn.textContent = 'Saved to History!';
+      setTimeout(() => btn.textContent = 'Save Receipt to History', 1800);
+   }
+
+    await loadHistory();
+     }
 
     async function loadHistory() {
-     const { data, error } = await sb
-      .from('receipts')
-      .select('*')
-      .order('created_at', { ascending: false });
+  const local = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+  let cloud = [];
 
-    if (error) {
-      document.getElementById('history-list').innerHTML = '<p>Could not load history.</p>';
-      return;
+  try {
+    if (typeof sb !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+      const { data: { user } } = await sb.auth.getUser();
+      if (user) {
+        const { data, error } = await sb
+          .from('receipts')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && data) cloud = data;
+      }
     }
-
-    allReceiptsCache = data || [];
-    renderHistory();
+  } catch (e) {
+    console.warn('Cloud history unavailable:', e);
   }
+
+  const cloudIds = new Set(cloud.map(r => String(r.id)));
+  const localOnly = local.filter(r => !cloudIds.has(String(r.id)));
+  allReceiptsCache = [...cloud, ...localOnly].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+
+  renderHistory();
+    }
 
   function toggleAllReceipts() {
     showAllReceipts = !showAllReceipts;
@@ -1381,10 +1426,19 @@ function renderHistory() {
   
   async function deleteReceipt(id) {
   if (!confirm('Delete this receipt from history?')) return;
+
+  if (String(id).startsWith('local_')) {
+    const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+    const updated = localList.filter(r => String(r.id) !== String(id));
+    localStorage.setItem('pm_local_receipts', JSON.stringify(updated));
+    await loadHistory();
+    return;
+  }
+
   const { error } = await sb.from('receipts').delete().eq('id', id);
   if (error) return alert('Error deleting receipt: ' + error.message);
-  loadHistory();
-}
+  await loadHistory();
+  }
       function reprintReceipt(id) {
       const item = (allReceiptsCache || []).find(r => String(r.id) === String(id));
       if (!item) return alert('Receipt not found.');
