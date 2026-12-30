@@ -1202,13 +1202,17 @@
     async function handleSaveReceipt() {
       if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
         return alert('Add your Supabase URL and Anon Key in index.html first.');
-      }
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) {
-        document.getElementById('auth-box').scrollIntoView({ behavior: 'smooth' });
-        return alert('Log in or create a free shop account below first to save receipts.');
-      }
-
+        }
+      let user = null;
+    try {
+      if (typeof sb !== 'undefined') {
+      const { data: { session } } = await sb.auth.getSession();
+      user = session?.user || null;
+       }
+      } catch (e) {
+      user = null;
+         }
+      
      const isRetail = mode !== 'repair';
      const customerName = isRetail
     ? ((document.getElementById('retail-cust')?.value.trim()) || 'Walk-in Customer')
