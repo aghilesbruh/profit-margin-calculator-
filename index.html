@@ -1249,29 +1249,8 @@
     localList.unshift(receipt);
     localStorage.setItem(localKey, JSON.stringify(localList.slice(0, 100)));
 
-    // 4. If logged out, show local history in the UI without forcing login
-    if (!user) {
-      const historyBox = document.getElementById('history-box');
-      const historyList = document.getElementById('history-list');
-      if (historyBox) historyBox.classList.remove('hidden');
-      if (historyList) {
-       historyList.innerHTML = localList.slice(0, 50).map(r => `
-        <div style="padding:10px;border-bottom:1px solid var(--border);font-size:0.88rem;">
-          <strong>${escapeHtml(r.customer_name)}</strong> — ${escapeHtml(r.device_service)}<br>
-          Quote: $${Number(r.total_quote).toFixed(2)} · Margin: ${Number(r.margin_pct).toFixed(1)}% · Warranty: ${r.warranty_days}d
-           <span style="opacity:0.6;font-size:0.78rem;"> (Local)</span>
-         </div>
-       `).join('');
-     }
-      if (btn) {
-       btn.disabled = false;
-       btn.textContent = 'Save Receipt';
-      }
-      return;
-    }
-
-  // 5. Logged in → sync to Supabase (if offline/fails, local copy stays safe)
-    try {
+    // 4. Logged in → sync to Supabase (if offline/fails, local copy stays safe)
+     try {
       const { error } = await sb.from('receipts').insert([{
       user_id: user.id,
       customer_name: customerName,
