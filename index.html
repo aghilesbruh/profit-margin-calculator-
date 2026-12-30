@@ -1431,21 +1431,33 @@ function renderHistory() {
   }).join('');
 }
   
-  async function deleteReceipt(id) {
-  if (!confirm('Delete this receipt from history?')) return;
+    async function deleteReceipt(id) {
+   if (!confirm('Delete this receipt from history?')) return;
 
-  if (String(id).startsWith('local_')) {
-    const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
-    const updated = localList.filter(r => String(r.id) !== String(id));
-    localStorage.setItem('pm_local_receipts', JSON.stringify(updated));
-    await loadHistory();
-    return;
-  }
+   const idStr = String(id);
+   const target = (allReceiptsCache || []).find(r => String(r.id) === idStr);
 
-  const { error } = await sb.from('receipts').delete().eq('id', id);
-  if (error) return alert('Error deleting receipt: ' + error.message);
-  await loadHistory();
-  }
+   const sig = r =>
+    `${(r.customer_name || '').trim()}|${(r.device_service || '').trim()}|${Number(r.total_quote || 0).toFixed(2)}|${Number(r.net_profit || 0).toFixed(2)}`;
+   const targetSig = target ? sig(target) : null;
+
+   // 1. Remove exact id AND any matching local twin from localStorage
+   const localList = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
+   const updatedLocal = localList.filter(r => {
+    if (String(r.id) === idStr) return false;
+    if (targetSig && sig(r) === targetSig) return false;
+    return true;
+  });
+  localStorage.setItem('pm_local_receipts', JSON.stringify(updatedLocal));
+
+  // 2. If it's a cloud receipt, delete from Supabase too
+  if (!idStr.startsWith('local_') && typeof sb !== 'undefined') {
+    const { error } = await sb.from('receipts').delete().eq('id', id);
+    if (error) return alert('Error deleting receipt: ' + error.message);
+   }
+
+   await loadHistory();
+     }
       function reprintReceipt(id) {
       const item = (allReceiptsCache || []).find(r => String(r.id) === String(id));
       if (!item) return alert('Receipt not found.');
