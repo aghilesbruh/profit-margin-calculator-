@@ -1275,7 +1275,8 @@
 
     await loadHistory();
      }
-
+     let allReceiptsCache = [];
+     let showAllReceipts = false;
     async function loadHistory() {
   const local = JSON.parse(localStorage.getItem('pm_local_receipts') || '[]');
   let cloud = [];
